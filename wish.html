@@ -8,8 +8,8 @@
 <meta name="description" content="转动星光组成的圣诞树，让金粉绕树而下。">
 <link rel="icon" href="assets/tree.svg">
 <link rel="stylesheet" href="style.css?v=9">
-<script type="module" src="wish.js"></script>
-<link rel="stylesheet" href="wish.css"></head>
+<script type="module" src="wish.js?v=3"></script>
+<link rel="stylesheet" href="wish.css?v=3"></head>
 <body>
 <main aria-label="Christ wish tree">
 <div id="sky"></div><canvas id="skyLayer" aria-hidden="true"></canvas>
@@ -52,7 +52,7 @@
 <p aria-live="polite" id="wishText"></p><div><button id="again">再拆一次</button><button id="useWish">做成贺卡</button></div></dialog>
 <dialog id="post" aria-label="圣诞贺卡"><button class="switchLang">EN</button><button class="dismiss" aria-label="关闭贺卡">×</button>
 <img id="preview" alt="高清贺卡预览"><section id="editor">
-<h2 id="sceneName"></h2>
+<h2 id="sceneName"></h2><button id="cardCamOff" hidden></button>
 <div class="row" id="themes"><button data-cn="暖金" data-en="Gold">暖金</button><button data-cn="冰蓝" data-en="Frost">冰蓝</button><button data-cn="水晶球" data-en="Globe">水晶球</button></div>
 <button id="cardName" hidden><span></span><em></em></button><div class="row" id="frames"><button data-cn="金边球" data-en="Ornaments">金边球</button><button data-cn="拍立得" data-en="Instant prints">拍立得</button></div>
 <div class="row"><input id="recipient" maxlength="24"><input id="sender" maxlength="24"></div>
@@ -88,6 +88,7 @@
  <div class="poses">
   <div><span aria-hidden="true">🖐</span><b id="palm"></b><small id="palmResult"></small></div>
   <div><span aria-hidden="true">✊</span><b id="fist"></b><small id="fistResult"></small></div>
+  <div><span aria-hidden="true">✌️</span><b id="victory"></b><small id="victoryResult"></small></div>
  </div>
  <p id="privacy"></p>
  <p id="problem" role="status" hidden></p>

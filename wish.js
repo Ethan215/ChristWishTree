@@ -1,4 +1,4 @@
-import {createHandControl} from './handControl.js';
+import {createHandControl} from './handControl.js?v=3';
 import {wishes} from './wishes.js?v=9';
 import {en,t,tr,toggle,translate} from './language.js';
 import {nightSky,decorate,sleigh} from './festiveDecor.js';
@@ -942,7 +942,7 @@ const guideRows=[
  ['挂照片','Photos','最多 14 张。点照片可放大或取下。','Add up to 14 photos. Tap one to view or remove it.'],
  ['示例照片','Samples','先用示例试一试，再换成自己的照片。','Try the samples before adding your own photos.'],
  ['水晶球','Globe','点按钮装进球里，点底座改名字。','Put the tree in glass. Tap its base to rename it.'],
- ['手势','Gestures','点「开启手势」后，张开手掌散开，握拳聚合。','Tap Start gestures. Open your palm to scatter. Make a fist to bring the tree back.'],
+ ['手势','Gestures','点「开启手势」，张手散开，握拳聚合，比 V 打开贺卡。','Start gestures. Open palm to scatter, fist to return, V to preview a card.'],
  ['礼物 / 贺卡','Gift / Card','拆一份祝福，把当前场景做成贺卡。','Open a wish and turn your current scene into a card.'],
  ['沉浸','Focus','隐藏按钮。点「退出」恢复。','Hide controls. Tap Exit to bring them back.'],
  ['拖动 / 缩放','Move / Zoom','左右拖动旋转，双指或滚轮缩放。','Drag to rotate. Pinch or scroll to zoom.']
@@ -951,11 +951,13 @@ let state='off',pose='none';
 function handUI(){
  const on=state==='ready'||state==='loading';
  $('handStatus').hidden=!on;
+ $('cardCamOff').hidden=!on;
+ $('cardCamOff').textContent=t('摄像头已开 · 点此关闭','Camera on · Tap to stop');
  $('gestures').dataset.on=String(on);
  $('gestures').querySelector('span').textContent=on?t('关闭手势','Stop'):t('手势','Gestures');
  $('gestures').title=on?t('关闭手势和摄像头','Turn off gestures and camera'):t('查看手势说明，选择是否开启摄像头','See the guide before turning on your camera');
- $('cameraState').textContent=state==='loading'?t('正在准备手势…','Starting…'):pose==='open'?t('已散开','Scattered'):pose==='fist'?t('已聚合','Tree restored'):t('请举起一只手','Show one hand');
- $('poseTip').textContent=t('张开散开 · 握拳聚合','Palm to scatter · Fist to return');
+ $('cameraState').textContent=state==='loading'?t('正在准备手势…','Starting…'):pose==='open'?t('已散开','Scattered'):pose==='fist'?t('已聚合','Tree restored'):pose==='card'?t('贺卡预览','Card preview'):t('请举起一只手','Show one hand');
+ $('poseTip').textContent=t('🖐 散开　✊ 聚合　✌️ 贺卡','🖐 Scatter　✊ Return　✌️ Card');
  $('stopHand').textContent=state==='loading'?t('取消','Cancel'):t('关闭','Stop');
  $('stopHand').title=t('关闭摄像头','Turn off camera');
  const errors={
@@ -974,7 +976,10 @@ const hand=createHandControl({
  },
  onPose(next){
    pose=next;
-   if(state==='ready'&&!document.querySelector('dialog[open]')&&pose!=='none'&&expanded!==(pose==='open'))$('galaxy').click();
+   if(state==='ready'&&!document.querySelector('dialog[open]')){
+     if(pose==='card'&&!$('card').disabled)makeCard();
+     else if((pose==='open'&&!expanded)||(pose==='fist'&&expanded))$('galaxy').click();
+   }
    handUI();
  }
 });
@@ -984,7 +989,7 @@ $('gestures').onclick=()=>{
 };
 $('startHand').onclick=()=>{$('handInfo').close();hand.start()};
 $('useButtons').onclick=()=>$('handInfo').close();
-$('stopHand').onclick=()=>hand.stop();
+$('cardCamOff').onclick=$('stopHand').onclick=()=>hand.stop();
 function localUI(){
  syncName();handUI();
  for(const [id,zh,eng] of [
@@ -993,9 +998,10 @@ function localUI(){
    ['luckyName','随机换一个','Surprise me'],['applyName','刻在底座上','Save name'],
    ['helpHead','按钮怎么玩？','How to play'],['readHelp','知道了','Got it'],
    ['handsHead','用手势控制圣诞树','Hand gestures'],
-   ['handsIntro','面对镜头，举起一只手，保持动作半秒。','Face the camera. Show one hand and hold each pose for half a second.'],
+   ['handsIntro','面对镜头，举起一只手，保持动作约一秒。','Face the camera and hold one hand up for about a second.'],
    ['palm','张开手掌','Open palm'],['palmResult','让星光散开','Scatter the stars'],
    ['fist','握紧拳头','Closed fist'],['fistResult','聚回圣诞树','Bring back the tree'],
+   ['victory','比个 V','V sign'],['victoryResult','预览贺卡','Preview card'],
    ['privacy','开启后会请求摄像头权限。画面只在本机识别，不录制、不上传。切到其他页面会自动关闭。','Camera access is optional. Video stays on this device and is never recorded or uploaded. Switching tabs turns the camera off.'],
    ['useButtons','直接用按钮玩','Use buttons instead']
  ])$(id).textContent=t(zh,eng);

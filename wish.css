@@ -149,3 +149,12 @@ body.quiet #side{opacity:.72}
 @media(max-width:760px) and (min-height:526px){
  #volume{right:auto;left:5px;top:36px;width:min(100px,31vw);height:13px;accent-color:#ffdfa2}
 }
+#cardCamOff{margin:0 auto 12px;min-width:180px;width:auto;padding:0 14px;height:32px;font-size:13px;color:#afefd8}
+.poses div{min-width:0}
+@media(max-width:430px){
+ .poses{gap:5px}
+ .poses b{font-size:13px}
+ .poses small{font-size:12px}
+ .poses span{font-size:30px}
+ .poses div{padding:12px 2px}
+}

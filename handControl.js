@@ -39,7 +39,7 @@ async function loadModel() {
 }
 
 // Use finger extension relative to the palm, independent of left/right or roll.
-// Ignore the thumb so it can rest naturally in either pose.
+// Ignore the thumb so it can rest naturally in all three poses.
 function poseOf(result, video) {
   const world = result.multiHandWorldLandmarks?.[0];
   const points = world || result.multiHandLandmarks?.[0];
@@ -51,29 +51,38 @@ function poseOf(result, video) {
   );
   const palm = dist(0, 9);
   if (!(palm > 0)) return 'none';
-  let straight = 0, curled = 0;
+  const fingers = [];  // index, middle, ring, little
   for (const base of [5, 9, 13, 17]) {
     const mid = base + 1, tip = base + 3;
     const length = dist(base, mid) + dist(mid, mid + 1) + dist(mid + 1, tip);
     const reach = dist(base, tip) / length;
     const extension = (dist(0, tip) - dist(0, mid)) / palm;
-    if (reach > .87 && extension > .19) straight++;
-    else if (reach < .72 && extension < .08) curled++;
+    if (reach > .87 && extension > .19) fingers.push('straight');
+    else if (reach < .72 && extension < .08) fingers.push('curled');
+    else fingers.push('unknown');
   }
-  if (straight === 4) return 'open';
-  if (curled >= 3 && !straight) return 'fist';
+  if (fingers.every(f => f === 'straight')) return 'open';
+  if (!fingers.includes('straight') && fingers.filter(f => f === 'curled').length >= 3) return 'fist';
+  const [index, middle, ring, little] = fingers;
+  if (index === 'straight' && middle === 'straight' && ring === 'curled' && little === 'curled') return 'card';
   return 'none';
 }
 
 function filterPoses(onPose) {
   let sent = 'none', candidate = 'none', since = 0, last = 0;
-  return (pose, now) => {
+  return (pose, now, dialogOpen) => {
+    // A dialog is not a release. Keep a held V latched across closing it.
+    if (dialogOpen) {
+      if (pose === 'card') sent = 'card';
+      else pose = 'none';
+    }
     if (candidate !== pose || now - last > 420) {
       candidate = pose;
       since = now;
     }
     last = now;
-    if (sent === candidate || now - since < (pose === 'none' ? 250 : 500)) return;
+    const hold = pose === 'card' ? 700 : pose === 'none' ? 250 : 500;
+    if (sent === candidate || now - since < hold) return;
     sent = candidate;
     onPose(sent);
   };
@@ -165,8 +174,7 @@ export function createHandControl({ video, onPose, onState }) {
       const observe = filterPoses(onPose);
       model.onResults(result => {
         if (active !== session) return;
-        const pose = document.querySelector('dialog[open]') ? 'none' : poseOf(result, video);
-        observe(pose, performance.now());
+        observe(poseOf(result, video), performance.now(), document.querySelector('dialog[open]'));
       });
       watchdog(session, 15000);
       onState('ready');
