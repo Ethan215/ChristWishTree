@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020813">
+<title>Christ wish tree</title>
+<meta name="description" content="转动星光组成的圣诞树，点亮树顶的星星。">
+<link rel="icon" href="assets/tree.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main aria-label="Christ wish tree">
+<div id="sky"></div><canvas id="skyLayer" aria-hidden="true"></canvas>
+<canvas id="stage" tabindex="0" aria-label="左右拖动或使用方向键旋转圣诞树，滚轮缩放"></canvas>
+<div id="photos"></div>
+<button id="star" aria-label="点亮星星" title="点亮星星"></button>
+<canvas id="trail" aria-hidden="true"></canvas>
+</main>
+<header>
+<h1>Christ wish tree</h1>
+<div class="controls">
+<button id="motion" aria-label="暂停旋转" title="暂停旋转"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.7"/></svg></button>
+<button id="sound" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="17" cy="16" rx="3" ry="2.6"/></svg></button>
+<input id="volume" hidden type="range" aria-label="音量" min="0" max="100" value="42">
+</div>
+</header>
+<div class="tools">
+
+<button id="fire"><svg viewBox="0 0 24 24"><path d="M12 3v5m0 8v5M3 12h5m8 0h5M5 5l4 4m6 6 4 4M19 5l-4 4M9 15l-4 4"/><circle cx="12" cy="12" r="1"/></svg>烟花</button>
+<button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>挂照片</button>
+<button id="gift"><svg viewBox="0 0 24 24"><path fill="#ac292d" d="M4 10h16v11H4zM2 7h20v4H2z"/><path d="M12 21V7C2 8 5-3 12 7c7-10 10 1 0 0"/></svg>礼物</button>
+<button id="card"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="m3 7 9 7 9-7"/></svg>贺卡</button>
+<input type="file" id="files" accept="image/*" multiple hidden></div>
+<footer>
+<button id="examples" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.4"/><path d="m3 17 5-4 4 3 4-5 5 5"/></svg><span>示例照片</span></button>
+<div id="hint">拖动旋转 <i>✦</i> <span id="zoomHint">滚轮缩放</span> <i>✦</i> 点击星星</div>
+<div class="controls zoom">
+<button id="minus" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="重置视角" aria-label="重置视角">100%</button>
+<button id="plus" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+</div>
+</footer>
+<dialog aria-label="照片预览"><img id="big" alt=""><button id="remove" hidden>取下照片</button><button id="close" aria-label="关闭照片">×</button></dialog>
+<dialog id="wishBox" aria-label="圣诞祝福">
+<button class="dismiss" aria-label="关闭祝福">×</button><small>✦　Christ wish tree　✦</small>
+<p id="wishText"></p><div><button id="again">再拆一次</button><button id="useWish">做成贺卡</button></div></dialog>
+<dialog id="post" aria-label="圣诞贺卡"><button class="dismiss" aria-label="关闭贺卡">×</button>
+<img id="preview" alt="高清贺卡预览"><input id="words" aria-label="贺卡祝福语" maxlength="32" placeholder="写一句祝福"><a download="Christ wish tree.jpg" id="download">保存高清贺卡</a><small style="display:block;margin-top:10px">也可以长按或右键保存上方图片</small></dialog>
+<div id="notice" role="status"></div>
+</body></html>
