@@ -1,4 +1,4 @@
-import {createHandControl} from './handControl.js?v=3';
+import {createHandControl} from './handControl.js?v=4';
 import {wishes} from './wishes.js?v=9';
 import {en,t,tr,toggle,translate} from './language.js';
 import {nightSky,decorate,sleigh} from './festiveDecor.js';
@@ -662,7 +662,7 @@ function render(now,card=false){
  const path=card?[]:fx.stroke();
  const phone=w<=760&&h>525,land=h<=525;
  const top=card?87:phone?max(75,w*.148):h*.032,bottom=card?h-114:land?h-10:h-(phone?107:76);
- const inside=card?theme===2:globe;
+ const inside=globe;
  const R=min(w*.458,(bottom-top)*.44)*(inside?min(zoom,1.07):1);
  const gy=(top+bottom)/2-.06*R;
  const natural=min((bottom-top)/1.115,w*(phone?1.55:.91));
@@ -899,8 +899,6 @@ try{
 }catch{}
 function syncName(){
  globeName=manualName??globeNames[nameIndex][Number(en)];
- $('cardName').querySelector('span').textContent=globeName||t('水晶球刻字','Personalize your globe');
- $('cardName').querySelector('em').textContent=t('改刻字','Edit');
  label($('engraving'),t('点击底座，给水晶球命名','Tap the base to name your globe'));
 }
 function previewName(index){
@@ -931,7 +929,7 @@ $('nameForm').onsubmit=e=>{
  syncName();$('engrave').close();
  if(post.open){capture();compose()}
 };
-for(const id of ['rename','engraving','cardName'])$(id).onclick=nameDialog;
+for(const id of ['rename','engraving'])$(id).onclick=nameDialog;
 for(const el of document.querySelectorAll('.panel')){
  el.querySelector('.dismiss').onclick=()=>el.close();
 }
@@ -998,7 +996,7 @@ function localUI(){
    ['luckyName','随机换一个','Surprise me'],['applyName','刻在底座上','Save name'],
    ['helpHead','按钮怎么玩？','How to play'],['readHelp','知道了','Got it'],
    ['handsHead','用手势控制圣诞树','Hand gestures'],
-   ['handsIntro','面对镜头，举起一只手，保持动作约一秒。','Face the camera and hold one hand up for about a second.'],
+   ['handsIntro','面对镜头举起一只手。比 V 约 0.3 秒，张手或握拳约半秒。','Show one hand. Hold a V for about 0.3 seconds or a palm or fist for half a second.'],
    ['palm','张开手掌','Open palm'],['palmResult','让星光散开','Scatter the stars'],
    ['fist','握紧拳头','Closed fist'],['fistResult','聚回圣诞树','Bring back the tree'],
    ['victory','比个 V','V sign'],['victoryResult','预览贺卡','Preview card'],
@@ -1037,7 +1035,7 @@ window.addEventListener('keydown',e=>{
 function editorLabels(){
  globeLabel();
  focusLabel();
- $('sceneName').textContent=expanded?t('星空贺卡','Starry night'):t('圣诞树贺卡','Christmas tree');
+ $('sceneName').textContent=globe?t('水晶球贺卡','Snow globe card'):expanded?t('星空贺卡','Starry night'):t('圣诞树贺卡','Christmas tree');
  for(const b of post.querySelectorAll('[data-cn]'))b.textContent=t(b.dataset.cn,b.dataset.en);
  for(const [id,txt] of [['recipient',t('收件人','To')],['sender',t('署名','From')]]){
   $(id).placeholder=txt;$(id).setAttribute('aria-label',txt)
@@ -1057,7 +1055,7 @@ function language(){
 for(const button of document.querySelectorAll('#lang,.switchLang')){
  button.onclick=()=>{
    toggle();language();
-   if(post.open){clearTimeout(delay);if(theme===2)capture();compose()}
+   if(post.open){clearTimeout(delay);if(globe)capture();compose()}
  };
 }
 language();
@@ -1075,20 +1073,20 @@ for(const modal of [box,post])modal.querySelector('.dismiss').onclick=()=>modal.
 $('useWish').onclick=()=>{cardWish=lastWish;words.value=$('wishText').textContent;box.close();makeCard()};
 $('card').onclick=makeCard;
 const village=new Image();village.src='assets/village.webp';
-let base,delay,downloadUrl,frames=[],theme=0,frameStyle=0;
+let base,delay,downloadUrl,frames=[],theme=0,frameStyle=0,revision=0,shotAt=0;
 for(const id of ['themes','frames']){
  const list=Array.from($(id).children);
  list.forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===0));
   b.onclick=()=>{
-   if(id==='themes'){theme=i;capture()}else frameStyle=i;
+   if(id==='themes')theme=i;else frameStyle=i;
    list.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));compose();
   }
  });
 }
 $('shuffleWish').onclick=()=>{pick();cardWish=lastWish;words.value=$('wishText').textContent;compose()};
 function drawCard(g){
- const [accent,dark,ink]=[['#ffde98','#101325','#fff1d1'],['#bcf0ff','#082845','#e6fcff'],['#ffdc98','#111c34','#fff3dd']][theme];
+ const accent='#ffde98',ink='#fff1d1',dark=['#281c19','#082845','#231533'][theme];
  const band=g.createLinearGradient(0,0,0,960);
  band.addColorStop(0,dark);band.addColorStop(.135,dark+'00');band.addColorStop(.811,dark+'00');band.addColorStop(.91,dark+'ee');band.addColorStop(1,dark);
  g.fillStyle=band;g.fillRect(0,0,720,960);
@@ -1101,12 +1099,12 @@ function drawCard(g){
    g.shadowBlur=0;g.drawImage(img,(img.naturalWidth-d)/2,(img.naturalHeight-d)/2,d,d,-r,-r,r*2,r*2);g.restore();
  }
  g.strokeStyle=accent;g.lineWidth=1;g.strokeRect(14,14,692,932);
- if(theme===0)g.strokeRect(18,18,684,924);
+ g.strokeRect(18,18,684,924);
  g.fillStyle=accent;g.textAlign='center';g.font='italic 34px Georgia,serif';
  const to=$('recipient').value.trim(),from=$('sender').value.trim();
- g.fillText(to?t('致 '+to,'For '+to):theme===2&&globeName!==globeNames[0][Number(en)]?t('圣诞快乐','Merry Christmas'):'Christ wish tree',360,67,568);
+ g.fillText(to?t('致 '+to,'For '+to):globe&&globeName!==globeNames[0][Number(en)]?t('圣诞快乐','Merry Christmas'):'Christ wish tree',360,67,568);
  g.font='22px Georgia,serif';
- for(const x of [45,675])for(const y of [55,922])g.fillText(['✦','❄','✧'][theme],x,y);
+ for(const x of [45,675])for(const y of [55,922])g.fillText('✦',x,y);
  if(from)g.fillText(t('来自 '+from,'From '+from),360,925,550);
  g.fillStyle=ink;g.font='25px Georgia,serif';
  const msg=words.value.trim()||t('圣诞快乐！','Merry Christmas!');
@@ -1122,47 +1120,84 @@ function drawCard(g){
  }
  rows.forEach((r,i)=>g.fillText(r,360,(from?864:882)+(i-(rows.length-1)/2)*30,623));
 }
+function paintSheet(){
+ const sheet=document.createElement('canvas');sheet.width=base.width;sheet.height=base.height;
+ const g=sheet.getContext('2d'),scale=base.width/720;
+ // Tint only the village and sky. The globe, tree, photos and inscription keep their colors.
+ g.scale(scale,scale);g.drawImage(village,0,0,720,960);
+ const colors=[['#32201973','#e996392e','#552a182b'],['#10447270','#43bdff42','#11599438'],['#29154f8c','#ac6dff42','#6d48a337']][theme];
+ const skyTint=g.createLinearGradient(0,0,0,960);
+ skyTint.addColorStop(0,colors[0]);skyTint.addColorStop(.54,colors[1]);skyTint.addColorStop(1,colors[2]);
+ g.fillStyle=skyTint;g.fillRect(0,0,720,960);
+ g.drawImage(base,0,0,720,960);drawCard(g);
+ return sheet;
+}
+function pendingCard(){
+ clearTimeout(delay);
+ const link=$('download');
+ link.removeAttribute('href');link.setAttribute('aria-disabled','true');
+ link.textContent=t('正在准备高清图…','Preparing HD…');
+ return ++revision;
+}
 function compose(){
  if(!base)return;
- const sheet=document.createElement('canvas');sheet.width=base.width;sheet.height=base.height;
- const g=sheet.getContext('2d');g.drawImage(base,0,0);g.scale(3,3);
- drawCard(g);
- const data=sheet.toDataURL('image/jpeg',.95);
- $('preview').src=data;
- const bytes=atob(data.split(',')[1]),buffer=new Uint8Array(bytes.length);
- for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);
- if(downloadUrl)URL.revokeObjectURL(downloadUrl);
- downloadUrl=URL.createObjectURL(new Blob([buffer],{type:'image/jpeg'}));
- $('download').href=downloadUrl;
+ const token=pendingCard();
+ function encode(){
+   if(token!==revision||!post.open)return;
+   try{
+     if(base.width===720)capture(3);
+     const sheet=paintSheet();
+     sheet.toBlob(blob=>{
+       if(token!==revision||!post.open)return;
+       const lastUrl=downloadUrl;
+       downloadUrl=blob?URL.createObjectURL(blob):sheet.toDataURL('image/jpeg',.95);
+       $('preview').src=downloadUrl;
+       $('download').href=downloadUrl;
+       $('download').removeAttribute('aria-disabled');
+       $('download').textContent=t('保存高清贺卡','Save HD card');
+       if(lastUrl)URL.revokeObjectURL(lastUrl);
+     },'image/jpeg',.95);
+   }catch(e){
+     post.close();notice('贺卡生成失败，请稍后再试');console.warn(e);
+   }
+ }
+ if(base.width===720){
+   // Paint a small first frame before allocating the full resolution export.
+   $('preview').src=paintSheet().toDataURL('image/jpeg',.89);
+   requestAnimationFrame(()=>requestAnimationFrame(encode));
+ }else encode();
 }
-for(const input of [words,$('recipient'),$('sender')])input.oninput=()=>{if(input===words)cardWish=null;
- clearTimeout(delay);$('download').removeAttribute('href');
- delay=setTimeout(compose,180);
+for(const input of [words,$('recipient'),$('sender')])input.oninput=()=>{
+ if(input===words)cardWish=null;
+ pendingCard();delay=setTimeout(compose,150);
 };
-$('download').onclick=()=>{if(!$('download').hasAttribute('href')){clearTimeout(delay);compose()}};
-post.onclose=()=>{if(downloadUrl)URL.revokeObjectURL(downloadUrl);clearTimeout(delay);base=null;$('preview').removeAttribute('src');$('download').removeAttribute('href')};
+post.onclose=()=>{
+ revision++;clearTimeout(delay);
+ if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+ downloadUrl=null;base=null;frames=[];$('preview').removeAttribute('src');$('download').removeAttribute('href');
+};
 async function makeCard(){
  $('card').disabled=true;
  try{
-  await Promise.all([sleigh.decode(),village.decode(),...photos.filter(p=>!p.el.hidden&&!$('photos').hidden).map(p=>p.img.decode())]);
-  theme=globe?2:(theme===2?0:theme);
+  const images=[sleigh,village,...photos.filter(p=>!p.el.hidden&&!$('photos').hidden).map(p=>p.img)];
+  const loading=images.filter(img=>!img.complete||!img.naturalWidth);
+  if(loading.length)await Promise.all(loading.map(img=>img.decode()));
   Array.from($('themes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===theme)));
-  capture();
+  shotAt=performance.now();capture(1);
   if(cardWish===-1||!words.value.trim()){pick();cardWish=lastWish;words.value=$('wishText').textContent}
   compose();post.showModal();post.scrollTop=0;
  }catch(e){notice('贺卡生成失败，请稍后再试');console.warn(e)}
  finally{$('card').disabled=false}
 }
 
-function capture(){
-  const old=zoom,now=performance.now();
+function capture(density=3){
+  const old=zoom,now=shotAt;
   try{
-   w=720;h=960;ratio=3;zoom=1;applySize();
-   $('cardName').hidden=theme!==2;
+   w=720;h=960;ratio=density;zoom=1;applySize();
    frames=render(now,true).sort((a,b)=>a.v-b.v);
-   $('frames').hidden=!frames.length;editorLabels();
+   $('frameLabel').hidden=$('frames').hidden=!frames.length;editorLabels();
    base=document.createElement('canvas');base.width=w*ratio;base.height=h*ratio;
    const g=base.getContext('2d');g.scale(ratio,ratio);
-   for(const layer of [village,sky.canvas,stage,fx.context.canvas])g.drawImage(layer,0,0,w,h);
+   for(const layer of [sky.canvas,stage,fx.context.canvas])g.drawImage(layer,0,0,w,h);
   }finally{zoom=old;resize();render(now)}
 }

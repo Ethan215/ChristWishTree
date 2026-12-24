@@ -31,7 +31,7 @@
 .row button[aria-pressed=true]{border-color:#ffd78c;background:#ffdb9821;color:#ffe2ad}
 #themes button:before{content:'';width:12px;height:12px;background:#ffda87;border-radius:50%;margin-right:7px}
 #themes button:nth-child(2):before{background:#a0e6ff}
-#themes button:last-child:before{background:radial-gradient(circle at 30% 20%,white,#80bace 45%,#122948 70%,white)}
+#themes button:last-child:before{background:#c7acff}
 #editor input,#editor #words{padding:10px;border:1px solid #b7d4ff42;border-radius:11px;background:#020c206e;text-align:left;font:16px/1.4 system-ui;color:#fff4de;resize:none;user-select:text;-webkit-user-select:text}
 #editor #words{margin:4px 0 12px;width:100%;display:block}
 #shuffleWish{background:none;border:none;font-size:14px;height:30px;width:auto;color:#ffdf94}
@@ -101,9 +101,6 @@ body.quiet #side{opacity:.72}
 #cameraState:before{content:'';display:inline-block;background:#71dfa1;box-shadow:0 0 6px #56ecab;width:6px;height:6px;border-radius:50%;margin-right:6px}
 #handStatus small{font-size:12px;color:#cee0f4}
 #stopHand{height:34px;width:auto;padding:0 12px;font-size:13px}
-#cardName{width:100%;padding:0 12px;font-size:14px;justify-content:space-between;height:36px;margin:0 auto 9px;border-color:#f1d39d5e}
-#cardName span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:72%}
-#cardName em{font-style:normal;color:#ffd588}
 #notice{bottom:max(16%,126px);border:1px solid #fddb933b}
 @media(min-width:1041px) and (min-height:526px){
  #side #rename{width:114px;font-size:13px}
@@ -158,3 +155,6 @@ body.quiet #side{opacity:.72}
  .poses span{font-size:30px}
  .poses div{padding:12px 2px}
 }
+.cardLabel{color:#d0ddf1;font-size:13px;margin:0 0 6px;letter-spacing:.035em}
+#download[aria-disabled=true]{opacity:.78;cursor:progress;font-size:14px}
+@media(max-width:715px){.cardLabel{font-size:12px;margin:3px 0 4px}#themes button{padding:0 3px;font-size:12px}#themes button:before{width:9px;height:9px;margin-right:4px}}

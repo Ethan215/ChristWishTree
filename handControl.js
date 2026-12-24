@@ -81,7 +81,7 @@ function filterPoses(onPose) {
       since = now;
     }
     last = now;
-    const hold = pose === 'card' ? 700 : pose === 'none' ? 250 : 500;
+    const hold = pose === 'card' ? 260 : pose === 'none' ? 250 : 500;
     if (sent === candidate || now - since < hold) return;
     sent = candidate;
     onPose(sent);

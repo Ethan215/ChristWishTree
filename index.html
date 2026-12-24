@@ -8,8 +8,8 @@
 <meta name="description" content="转动星光组成的圣诞树，让金粉绕树而下。">
 <link rel="icon" href="assets/tree.svg">
 <link rel="stylesheet" href="style.css?v=9">
-<script type="module" src="wish.js?v=3"></script>
-<link rel="stylesheet" href="wish.css?v=3"></head>
+<script type="module" src="wish.js?v=4"></script>
+<link rel="stylesheet" href="wish.css?v=4"></head>
 <body>
 <main aria-label="Christ wish tree">
 <div id="sky"></div><canvas id="skyLayer" aria-hidden="true"></canvas>
@@ -53,8 +53,8 @@
 <dialog id="post" aria-label="圣诞贺卡"><button class="switchLang">EN</button><button class="dismiss" aria-label="关闭贺卡">×</button>
 <img id="preview" alt="高清贺卡预览"><section id="editor">
 <h2 id="sceneName"></h2><button id="cardCamOff" hidden></button>
-<div class="row" id="themes"><button data-cn="暖金" data-en="Gold">暖金</button><button data-cn="冰蓝" data-en="Frost">冰蓝</button><button data-cn="水晶球" data-en="Globe">水晶球</button></div>
-<button id="cardName" hidden><span></span><em></em></button><div class="row" id="frames"><button data-cn="金边球" data-en="Ornaments">金边球</button><button data-cn="拍立得" data-en="Instant prints">拍立得</button></div>
+<div id="colorLabel" class="cardLabel" data-cn="背景颜色" data-en="Background">背景颜色</div><div class="row" id="themes" role="group" aria-labelledby="colorLabel"><button data-cn="暖金" data-en="Gold">暖金</button><button data-cn="冰蓝" data-en="Frost">冰蓝</button><button data-cn="暮紫" data-en="Twilight">暮紫</button></div>
+<div id="frameLabel" class="cardLabel" data-cn="照片样式" data-en="Photo style">照片样式</div><div class="row" id="frames" role="group" aria-labelledby="frameLabel"><button data-cn="金边球" data-en="Ornaments">金边球</button><button data-cn="拍立得" data-en="Instant prints">拍立得</button></div>
 <div class="row"><input id="recipient" maxlength="24"><input id="sender" maxlength="24"></div>
 <button id="shuffleWish" data-cn="✧ 换一句祝福" data-en="✧ New wish">✧ 换一句祝福</button>
 <textarea rows="3" id="words" aria-label="贺卡祝福语" maxlength="90" placeholder="写一句祝福"></textarea><a download="Christ wish tree.jpg" id="download">保存高清贺卡</a><small style="display:block;margin-top:10px">也可以长按或右键保存上方图片</small></section></dialog>
