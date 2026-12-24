@@ -1,6 +1,6 @@
-import {createHandControl} from './handControl.js?v=5';
-import {drawTrim} from './cardTrim.js?v=5';
-import {wishes} from './wishes.js?v=9';
+import {createHandControl} from './handControl.js';
+import {drawTrim} from './cardTrim.js';
+import {wishes} from './wishes.js';
 import {en,t,tr,toggle,translate} from './language.js';
 import {nightSky,decorate,sleigh} from './festiveDecor.js';
 import * as T from './lib/three.module.min.js';
