@@ -53,3 +53,9 @@
 .quiet #globe{display:none}
 @media(max-width:715px){#globe{top:130px;right:10px;font-size:12px;height:33px;padding:0 8px}#globe svg{width:15px}}
 @media(max-height:525px){#globe{top:42%;height:32px}#focusMode{top:57%}}
+@media(max-width:715px) and (min-height:526px){
+ #globe,#focusMode{top:max(72px,calc(env(safe-area-inset-top) + 50px));right:auto;left:10px;background:#07152999}
+ #globe[aria-pressed=true]{background:#f7da98}
+ #focusMode{left:110px}
+ .quiet #focusMode{left:10px}
+}

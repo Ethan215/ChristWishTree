@@ -74,7 +74,7 @@ const inks=palette.map(col=>'rgb('+col.map(n=>Math.round(n*255)).join(',')+')');
 const count=particles.length;
 const coords=new Float32Array(count*3), looks=new Float32Array(count*2);
 let renderer,ctx,camera,scene,material,mesh;
-let w,h,unit,cx,topY,ratio,angle=.02,tilt=0,targetTilt=0,zoom=1,desired=1,velocity=0,time=0,pulse=-20,hover=false;
+let w,h,unit,cx,topY,ratio,angle=.02,tilt=0,targetTilt=0,zoom=1,desired=1,velocity=0,time=0,pulse=-20,ignition=-20,hover=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let running=false;
 
@@ -350,7 +350,7 @@ window.addEventListener('blur',fx.endTrace);
 main.addEventListener('wheel',e=>{e.preventDefault();scaleTo(desired*Math.exp(-.001*e.deltaY))},{passive:false});
 $('minus').onclick=()=>scaleTo(desired-.1);$('plus').onclick=()=>scaleTo(desired+.1);
 $('reset').onclick=()=>{scaleTo(1);targetTilt=angle=velocity=0};
-$('star').onclick=()=>{if(!dragged)pulse=time};
+$('star').onclick=()=>{if(!dragged)ignition=time};
 function label(el,str){el.title=str;el.setAttribute('aria-label',str)}
 function syncMotion(){
  label($('motion'),running?t('暂停旋转','Pause rotation'):t('开始旋转','Start rotation'));
@@ -453,7 +453,7 @@ $('globe').onclick=()=>{
 function spiral(c,fade,age,horizontal){
  const clock=reduced?0:time;
  const boost=smooth(age/.8)*(1-smooth((age-8)/2.2));
- const strength=fade*(.98+.35*boost),size=clamp(unit/630,.57,1.65);
+ const strength=fade*(1.03+.09*boost),size=clamp(unit/630,.57,1.65);
  c.save();c.globalCompositeOperation='lighter';
  // A winding stream with a moving crest and sparse sparks along the edges.
  for(let i=0;i<1840;i++){
@@ -461,22 +461,42 @@ function spiral(c,fade,age,horizontal){
    const theta=TAU*(4.12*u-clock/6.5)+angle*.35;
    const front=cos(theta),side=sin(theta);
    const scatter=sin(i*34.12)*cos(i*7.313);
-   const r=(.041+.617*u)*horizontal;
+   const r=(.016+.673*u)*horizontal;
    if(front<-.54&&u>.055)continue;
    const x=cx+unit*(r*side+.011*scatter);
-   const y=topY+unit*(-.059+1.026*u+r*front*.105+scatter*.016);
+   const y=topY+unit*(-.069+1.036*u+r*front*.105+scatter*.016);
    const crest=(.5+.5*cos(TAU*(u-clock/10)))**9;
    const twinkle=.5+.5*sin(i*72.71+clock*2.35);
    const light=strength*smooth((front+.54)/.63)*smooth((1-u)/.049)*(.35+.57*twinkle+.3*crest);
    if(i%3===0){
      c.globalAlpha=min(.24,light*.23);
-     c.fillStyle='#ff941f';c.beginPath();c.arc(x,y,4.2*size,0,TAU);c.fill();
+     c.fillStyle='#ff781a';c.beginPath();c.arc(x,y,4.2*size,0,TAU);c.fill();
    }
-   c.fillStyle=i%4?'#ffbd39':'#fff5be';
+   c.fillStyle=i%4?'#ff9e38':'#fffbea';
    c.globalAlpha=min(1,light);
    const radius=size*(.67+.89*twinkle+.66*crest+(i%13===0?.75:0));
    c.beginPath();c.arc(x,y,radius,0,TAU);c.fill();
    if(i%31===0)fx.gleam(x,y,size*(7+8*twinkle+8*crest),light);
+ }
+ if(age>=0&&age<10&&!reduced){
+   // A single head follows the helix. Each trailing mote lags along that same curve.
+   c.globalCompositeOperation='source-over';
+   for(let j=245;j>=0;j--){
+     const lag=j/245,u=age/8.2-lag*.17;
+     if(u<0||u>1)continue;
+     const theta=TAU*(4.12*u-clock/6.5)+angle*.35;
+     const r=(.016+.673*u)*horizontal,front=cos(theta);
+     const x=cx+unit*(r*sin(theta)+.013*lag*sin(j*3.4));
+     const y=topY+unit*(-.069+1.036*u+r*front*.105+.017*lag*cos(j*1.33));
+     const a=fade*(1-lag)**1.6*(.32+.68*smooth((front+.8)/.88));
+     if(j%5===0){
+       c.globalAlpha=.34*a;c.fillStyle='#eb690f';
+       c.beginPath();c.arc(x,y,size*(7-4*lag),0,TAU);c.fill();
+     }
+     c.globalAlpha=a;c.fillStyle=j%4?'#ffb041':'#fffbeb';
+     c.beginPath();c.arc(x,y,size*(1.1+1.4*(1-lag)),0,TAU);c.fill();
+     if(j%39===0)fx.gleam(x,y,size*(j===0?34:15),a);
+   }
  }
  c.restore();
 }
@@ -553,7 +573,7 @@ function render(now,card=false){
  }
  if(phase<.32){
    fx.gleam(cx,anchor,unit*(.080+crown*.018),(.38+crown*.23)*(1-smooth(phase/.32)));
-   spiral(fx.context,1-smooth(phase/.32),pulseAge,horizontal);
+   spiral(fx.context,1-smooth(phase/.32),time-ignition,horizontal);
  }
  const starSize=max(unit*.14,44);
  if(!card)$('star').style.cssText='width:'+starSize+'px;height:'+starSize+'px;transform:translate('+(cx-starSize/2)+'px,'+(topY+unit*starY-starSize/2)+'px)';
