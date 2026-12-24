@@ -146,3 +146,6 @@ html[lang=en] #download{width:150px}
 @media(max-width:380px){#examples svg,html[lang=en] .tools svg{display:none}h1{font-size:5vw}header .controls{gap:2px}}
 @media(max-height:525px){header .controls{gap:6px}#volume{top:55px}#motion,#sound{height:49px}}
 @media(max-width:1150px){#hint{display:none}}
+.switchLang{position:absolute;top:6px;left:12px;height:32px;width:52px;font-size:13px}
+#wishBox small{display:block;margin-top:8px}
+#big[src*="image/webp"]{width:min(620px,84vw,calc(90dvh - 94px))}
