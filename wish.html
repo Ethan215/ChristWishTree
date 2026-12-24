@@ -8,8 +8,8 @@
 <meta name="description" content="转动星光组成的圣诞树，让金粉绕树而下。">
 <link rel="icon" href="assets/tree.svg">
 <link rel="stylesheet" href="style.css?v=9">
-<script type="module" src="wish.js?v=4"></script>
-<link rel="stylesheet" href="wish.css?v=4"></head>
+<script type="module" src="wish.js?v=5"></script>
+<link rel="stylesheet" href="wish.css?v=5"></head>
 <body>
 <main aria-label="Christ wish tree">
 <div id="sky"></div><canvas id="skyLayer" aria-hidden="true"></canvas>
@@ -17,6 +17,7 @@
 <div id="photos"></div>
 
 <canvas id="trail" aria-hidden="true"></canvas>
+<button id="star" aria-label="点亮星星" hidden></button>
 </main>
 <header>
 <h1>Christ wish tree</h1>
@@ -51,9 +52,14 @@
 <button class="dismiss" aria-label="关闭祝福">×</button><small>✦　Christ wish tree　✦</small>
 <p aria-live="polite" id="wishText"></p><div><button id="again">再拆一次</button><button id="useWish">做成贺卡</button></div></dialog>
 <dialog id="post" aria-label="圣诞贺卡"><button class="switchLang">EN</button><button class="dismiss" aria-label="关闭贺卡">×</button>
-<img id="preview" alt="高清贺卡预览"><section id="editor">
+<div id="cardArt"><canvas id="draft" width="720" height="960" aria-hidden="true"></canvas><img id="preview" alt="高清贺卡预览" hidden></div><section id="editor">
 <h2 id="sceneName"></h2><button id="cardCamOff" hidden></button>
-<div id="colorLabel" class="cardLabel" data-cn="背景颜色" data-en="Background">背景颜色</div><div class="row" id="themes" role="group" aria-labelledby="colorLabel"><button data-cn="暖金" data-en="Gold">暖金</button><button data-cn="冰蓝" data-en="Frost">冰蓝</button><button data-cn="暮紫" data-en="Twilight">暮紫</button></div>
+<div id="trimLabel" class="cardLabel" data-cn="贺卡装饰" data-en="Card decorations">贺卡装饰</div>
+<div class="row" id="trims" role="group" aria-labelledby="trimLabel">
+ <button><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5Z"/></svg><span data-cn="经典" data-en="Classic">经典</span></button>
+ <button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0q0 4 3 7H3q3-3 3-7ZM9 20q3 3 6 0M12 2v2M6 14h12"/></svg><span data-cn="金铃" data-en="Bells">金铃</span></button>
+ <button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 17 21 7M4 11l3-2-1-4M18 19l-1-4 3-2M4 13l3 2-1 4M18 5l-1 4 3 2"/></svg><span data-cn="雪花" data-en="Snow">雪花</span></button>
+</div>
 <div id="frameLabel" class="cardLabel" data-cn="照片样式" data-en="Photo style">照片样式</div><div class="row" id="frames" role="group" aria-labelledby="frameLabel"><button data-cn="金边球" data-en="Ornaments">金边球</button><button data-cn="拍立得" data-en="Instant prints">拍立得</button></div>
 <div class="row"><input id="recipient" maxlength="24"><input id="sender" maxlength="24"></div>
 <button id="shuffleWish" data-cn="✧ 换一句祝福" data-en="✧ New wish">✧ 换一句祝福</button>
@@ -61,7 +67,7 @@
 <button id="engraving" class="engraving" hidden></button>
 <aside id="handStatus" hidden>
  <video id="handFeed" muted playsinline autoplay></video>
- <div><span id="cameraState" role="status"></span><small id="poseTip"></small></div>
+ <div><span id="cameraState" role="status"></span><small id="poseTip"></small><small id="moveTip"></small></div>
  <button id="stopHand"></button>
 </aside>
 <dialog id="engrave" class="panel" aria-labelledby="nameHead">
@@ -89,6 +95,10 @@
   <div><span aria-hidden="true">🖐</span><b id="palm"></b><small id="palmResult"></small></div>
   <div><span aria-hidden="true">✊</span><b id="fist"></b><small id="fistResult"></small></div>
   <div><span aria-hidden="true">✌️</span><b id="victory"></b><small id="victoryResult"></small></div>
+ </div>
+ <div class="handMoves">
+  <div><span aria-hidden="true">☝️</span><b id="turnHand"></b><small id="turnHint"></small></div>
+  <div><span aria-hidden="true">🤏</span><b id="zoomHand"></b><small id="zoomTip"></small></div>
  </div>
  <p id="privacy"></p>
  <p id="problem" role="status" hidden></p>

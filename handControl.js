@@ -1,7 +1,7 @@
 // The model and its runtime are fetched only after camera access is requested.
 const assets = new URL('./hands/', import.meta.url);
 const locateFile = file => new URL(file, assets).href;
-const frameMs = 1000 / 12;
+const frameMs = 1000 / 20;
 
 function loadScript() {
   if (window.Hands) return Promise.resolve();
@@ -39,18 +39,18 @@ async function loadModel() {
 }
 
 // Use finger extension relative to the palm, independent of left/right or roll.
-// Ignore the thumb so it can rest naturally in all three poses.
-function poseOf(result, video) {
+// Only the zoom control needs the thumb. Static poses work with either hand.
+function readHand(result, video) {
   const world = result.multiHandWorldLandmarks?.[0];
   const points = world || result.multiHandLandmarks?.[0];
-  if (points?.length !== 21) return 'none';
+  if (points?.length !== 21) return null;
   const aspect = world ? 1 : video.videoHeight / video.videoWidth;
   const dist = (a, b) => Math.hypot(
     points[a].x - points[b].x, (points[a].y - points[b].y) * aspect,
     (points[a].z || 0) - (points[b].z || 0)
   );
   const palm = dist(0, 9);
-  if (!(palm > 0)) return 'none';
+  if (!(palm > 0)) return null;
   const fingers = [];  // index, middle, ring, little
   for (const base of [5, 9, 13, 17]) {
     const mid = base + 1, tip = base + 3;
@@ -61,11 +61,53 @@ function poseOf(result, video) {
     else if (reach < .72 && extension < .08) fingers.push('curled');
     else fingers.push('unknown');
   }
-  if (fingers.every(f => f === 'straight')) return 'open';
-  if (!fingers.includes('straight') && fingers.filter(f => f === 'curled').length >= 3) return 'fist';
+  if (fingers.every(f => f === 'straight')) return {pose:'open'};
   const [index, middle, ring, little] = fingers;
-  if (index === 'straight' && middle === 'straight' && ring === 'curled' && little === 'curled') return 'card';
-  return 'none';
+  if (index === 'straight' && middle === 'straight' && ring === 'curled' && little === 'curled') return {pose:'card'};
+  const screen = result.multiHandLandmarks?.[0];
+  const folded = fingers.slice(1);
+  const pointing = index === 'straight' || dist(0,8) > 1.08 * palm;
+  if (screen?.length === 21 && pointing && !folded.includes('straight') && folded.filter(f => f === 'curled').length >= 2) {
+    // Horizontal motion follows the mirrored camera preview. Palm units keep
+    // the pinch independent of how far the hand is from the camera.
+    return {pose:'none', x:1-screen[8].x, gap:dist(4,8)/palm};
+  }
+  if (!fingers.includes('straight') && fingers.filter(f => f === 'curled').length >= 3) return {pose:'fist'};
+  return null;
+}
+
+function trackMotion(onMotion) {
+  let anchor, mode, last, moved;
+  return (hand, now) => {
+    if (!Number.isFinite(hand?.x) || !Number.isFinite(hand?.gap)) {
+      anchor = null;
+      return;
+    }
+    if (!anchor || now - last > 300) {
+      anchor = hand;
+      mode = null;
+    }
+    last = now;
+    const dx = hand.x - anchor.x, dg = hand.gap - anchor.gap;
+    if (Math.abs(dx) > .38 || Math.abs(dg) > 1.1) {
+      anchor = hand;
+      mode = null;
+      return;
+    }
+    // Lock the dominant motion until the hand pauses. Spreading the thumb
+    // also moves the index, which should not rotate the tree during a pinch.
+    if (mode && now - moved > 240) mode = null;
+    if (!mode) {
+      const slide = Math.abs(dx)/.04, pinch = Math.abs(dg)/.14;
+      if (Math.max(slide, pinch) < 1) return;
+      mode = pinch >= slide ? 'zoom' : 'rotate';
+    }
+    const amount = mode === 'zoom' ? dg : dx;
+    if (Math.abs(amount) < (mode === 'zoom' ? .034 : .007)) return;
+    anchor = hand;
+    moved = now;
+    onMotion(mode, amount);
+  };
 }
 
 function filterPoses(onPose) {
@@ -76,19 +118,22 @@ function filterPoses(onPose) {
       if (pose === 'card') sent = 'card';
       else pose = 'none';
     }
-    if (candidate !== pose || now - last > 420) {
+    const consecutive = candidate === pose && now - last <= 420;
+    if (!consecutive) {
       candidate = pose;
       since = now;
     }
     last = now;
-    const hold = pose === 'card' ? 260 : pose === 'none' ? 250 : 500;
-    if (sent === candidate || now - since < hold) return;
+    // Each result comes from a new frame. One confirmation filters stray V
+    // detections without waiting for a timer on top of camera latency.
+    if (sent === candidate || !consecutive) return;
+    if (pose !== 'card' && now - since < (pose === 'none' ? 250 : 500)) return;
     sent = candidate;
     onPose(sent);
   };
 }
 
-export function createHandControl({ video, onPose, onState }) {
+export function createHandControl({ video, onPose, onState, onMotion = () => {} }) {
   let active = null, loading = null, model = null, sending = null;
   const release = stream => stream?.getTracks().forEach(track => track.stop());
 
@@ -154,7 +199,7 @@ export function createHandControl({ video, onPose, onState }) {
     watchdog(session, 60000);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: {facingMode:'user', width:{ideal:480}, height:{ideal:360}, frameRate:{ideal:15, max:24}},
+        video: {facingMode:'user', width:{ideal:480}, height:{ideal:360}, frameRate:{ideal:24, max:24}},
         audio: false
       });
       // A permission prompt may outlive the cancel button or even a tab switch.
@@ -172,9 +217,13 @@ export function createHandControl({ video, onPose, onState }) {
       if (session !== active) return;
       model = hands;
       const observe = filterPoses(onPose);
+      const move = trackMotion(onMotion);
       model.onResults(result => {
         if (active !== session) return;
-        observe(poseOf(result, video), performance.now(), document.querySelector('dialog[open]'));
+        const hand = readHand(result, video), now = performance.now();
+        const dialogOpen = document.querySelector('dialog[open]');
+        move(dialogOpen ? null : hand, now);
+        observe(hand?.pose || 'none', now, dialogOpen);
       });
       watchdog(session, 15000);
       onState('ready');

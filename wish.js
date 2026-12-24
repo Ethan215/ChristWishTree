@@ -1,4 +1,5 @@
-import {createHandControl} from './handControl.js?v=4';
+import {createHandControl} from './handControl.js?v=5';
+import {drawTrim} from './cardTrim.js?v=5';
 import {wishes} from './wishes.js?v=9';
 import {en,t,tr,toggle,translate} from './language.js';
 import {nightSky,decorate,sleigh} from './festiveDecor.js';
@@ -96,6 +97,7 @@ function syncGalaxy(){
 }
 $('galaxy').onclick=()=>{
  expanded=!expanded;
+ if(expanded)rings.length=0;
  if(expanded){pulse=time;if($('photos').hidden)notice(t('点「示例照片」或挂上自己的照片', 'Try Samples or add your photos'))}
  else translate();
  syncGalaxy();
@@ -312,6 +314,15 @@ function removePhoto(){
  notice('已取下照片');};
 $('fire').onclick=()=>fx.celebrate();
 stage.ondblclick=e=>fx.fire(e.clientX,e.clientY);
+const rings=[],ringDuration=6.4;
+let lastSpark=-20;
+$('star').onclick=e=>{
+ if(expanded || (dragged && e.detail))return;
+ lastSpark=time;
+ if(reduced)return;
+ const start=max(time,(rings.at(-1)??-1)+.88);
+ if(start<time+9)rings.push(start);
+};
 
 const fingers=new Map();
 let dragged=false,px,py,lastMove=0,distance=0;
@@ -504,6 +515,47 @@ function spiral(c,fade,age,horizontal){
  }
  c.restore();
 }
+// The star is the target. Space successive rings so a double tap produces
+// two separate trails, even if both taps arrive in the same animation frame.
+function starRings(c,anchor,horizontal,fade){
+ while(rings.length && time-rings[0]>ringDuration)rings.shift();
+ const glow=1-smooth((time-lastSpark)/1.3);
+ if(!rings.length && !glow)return;
+ c.save();
+ c.globalCompositeOperation='lighter';
+ if(glow)fx.gleam(cx,anchor,unit*.157,glow*fade);
+ const size=clamp(unit/620,.58,1.55);
+ for(const start of rings){
+   const u=(time-start)/ringDuration;
+   if(u<0)break;
+   const y=anchor+unit*u*1.035;
+   const radius=unit*(.042+.582*u)*horizontal;
+   const height=radius*.155;
+   const level=fade*smooth(u/.045)*smooth((1-u)/.105);
+   const head=TAU*u*3.8+angle*.35;
+   c.save();c.translate(cx,y);c.rotate(.065*sin(head*.42));
+   c.beginPath();c.ellipse(0,0,radius,height,0,0,PI);
+   c.strokeStyle='#ffc251';c.globalAlpha=.09*level;c.lineWidth=7*size;c.stroke();
+   c.globalAlpha=.41*level;c.lineWidth=1.55*size;c.stroke();
+   const n=100+Math.floor(u*200);
+   for(let i=0;i<n;i++){
+     const a=i/n*TAU,front=sin(a);
+     const crest=(.5+.5*cos(a-head))**12;
+     const spark=(.5+.5*cos(i*13.6+start+time*4.3));
+     const x=cos(a)*radius+size*2*sin(i*27);
+     const dy=front*height+size*(3+4*crest)*sin(i*138.67);
+     const alpha=(.25+.75*smooth((front+.36)/.8))*level;
+     c.globalAlpha=alpha*(.28+.72*spark);
+     c.fillStyle=i%4?'#ffb537':'#fff4bc';
+     const d=size*(1.3+spark*1.8+crest*1.55);
+     c.beginPath();c.arc(x,dy,d*.56,0,TAU);c.fill();
+     if(i%13===0)fx.gleam(x,dy,size*(6+14*crest),alpha*(.28+.66*spark));
+   }
+   fx.gleam(radius*cos(head),height*sin(head),25*size,level*(.55+.4*sin(head)));
+   c.restore();
+ }
+ c.restore();
+}
 function crystal(c,x,y,r){
  const t=reduced?0:time;
  // Work in engraving units (1000 per radius). Reuse the polished surface at each resolution.
@@ -678,6 +730,14 @@ function render(now,card=false){
  const crown=reduced?.5:.5+.5*cos(time*TAU/6.8);
  const anchor=topY+unit*starY;
  const phase=card?Number(expanded):spread,mix=smooth(phase);
+ if(!card){
+   const target=$('star'),diameter=clamp(unit*.132,48,114);
+   target.hidden=expanded||phase>=.32;
+   if(!target.hidden){
+     target.style.width=target.style.height=diameter+'px';
+     target.style.transform='translate('+(cx-diameter/2)+'px,'+(anchor-diameter/2)+'px)';
+   }
+ }
  const center=inside?gy-.07*R:(bottom+top)/2;
  const rx=inside?R*.93:w*.49*zoom,ry=inside?R*.91:(bottom-top)*.51*zoom;
  const spin=angle,cs=cos(spin),ss=sin(spin),cp=cos(tilt*1.64),sp=sin(tilt*1.64);
@@ -691,6 +751,7 @@ function render(now,card=false){
  if(phase<.32){
    fx.gleam(cx,anchor,unit*(.080+crown*.018),(.53+crown*.25+.18*crown**7)*(1-smooth(phase/.32)));
    spiral(fx.context,1-smooth(phase/.32),time+.85,horizontal);
+   starRings(fx.context,anchor,horizontal,1-smooth(phase/.32));
  }
  if(ctx){ctx.clearRect(0,0,w,h);ctx.fillStyle='#deedff';ctx.globalCompositeOperation='lighter'}
  for(let i=0;i<count;i++){
@@ -927,7 +988,6 @@ $('nameForm').onsubmit=e=>{
  else{manualName=null;nameIndex=nameDraftIndex}
  try{localStorage.setItem('winterGlobeTitle',JSON.stringify(manualName===null?{index:nameIndex}:{text:manualName}))}catch{}
  syncName();$('engrave').close();
- if(post.open){capture();compose()}
 };
 for(const id of ['rename','engraving'])$(id).onclick=nameDialog;
 for(const el of document.querySelectorAll('.panel')){
@@ -937,6 +997,7 @@ $('how').onclick=()=>$('instructions').showModal();
 $('readHelp').onclick=()=>$('instructions').close();
 const guideRows=[
  ['散开 / 聚合','Scatter / Reform','点这个按钮，切换圣诞树和星空。','Tap to switch between the tree and the stars.'],
+ ['树顶星星','Tree star','每点一次，多一圈金光绕树而下。','Tap the star again for another ring of light.'],
  ['挂照片','Photos','最多 14 张。点照片可放大或取下。','Add up to 14 photos. Tap one to view or remove it.'],
  ['示例照片','Samples','先用示例试一试，再换成自己的照片。','Try the samples before adding your own photos.'],
  ['水晶球','Globe','点按钮装进球里，点底座改名字。','Put the tree in glass. Tap its base to rename it.'],
@@ -956,6 +1017,7 @@ function handUI(){
  $('gestures').title=on?t('关闭手势和摄像头','Turn off gestures and camera'):t('查看手势说明，选择是否开启摄像头','See the guide before turning on your camera');
  $('cameraState').textContent=state==='loading'?t('正在准备手势…','Starting…'):pose==='open'?t('已散开','Scattered'):pose==='fist'?t('已聚合','Tree restored'):pose==='card'?t('贺卡预览','Card preview'):t('请举起一只手','Show one hand');
  $('poseTip').textContent=t('🖐 散开　✊ 聚合　✌️ 贺卡','🖐 Scatter　✊ Return　✌️ Card');
+ $('moveTip').textContent=t('☝️ 左右旋转　🤏 捏合缩放','☝️ Swipe to turn　🤏 Pinch to zoom');
  $('stopHand').textContent=state==='loading'?t('取消','Cancel'):t('关闭','Stop');
  $('stopHand').title=t('关闭摄像头','Turn off camera');
  const errors={
@@ -968,6 +1030,11 @@ function handUI(){
 }
 const hand=createHandControl({
  video:$('handFeed'),
+ onMotion(type,delta){
+   if(fingers.size || state!=='ready' || document.querySelector('dialog[open]'))return;
+   if(type==='rotate'){velocity=0;angle+=delta*TAU}
+   else scaleTo(desired*Math.exp(delta*1.1));
+ },
  onState(next){
    state=next;handUI();
    if(['denied','missing','failed'].includes(state)&&!document.hidden&&!document.querySelector('dialog[open]'))$('handInfo').showModal();
@@ -975,7 +1042,7 @@ const hand=createHandControl({
  onPose(next){
    pose=next;
    if(state==='ready'&&!document.querySelector('dialog[open]')){
-     if(pose==='card'&&!$('card').disabled)makeCard();
+     if(pose==='card')makeCard();
      else if((pose==='open'&&!expanded)||(pose==='fist'&&expanded))$('galaxy').click();
    }
    handUI();
@@ -996,10 +1063,12 @@ function localUI(){
    ['luckyName','随机换一个','Surprise me'],['applyName','刻在底座上','Save name'],
    ['helpHead','按钮怎么玩？','How to play'],['readHelp','知道了','Got it'],
    ['handsHead','用手势控制圣诞树','Hand gestures'],
-   ['handsIntro','面对镜头举起一只手。比 V 约 0.3 秒，张手或握拳约半秒。','Show one hand. Hold a V for about 0.3 seconds or a palm or fist for half a second.'],
+   ['handsIntro','举起一只手。比 V 就能预览贺卡，张手或握拳保持半秒。','Show one hand. Make a V to see your card. Hold a palm or fist for half a second.'],
    ['palm','张开手掌','Open palm'],['palmResult','让星光散开','Scatter the stars'],
    ['fist','握紧拳头','Closed fist'],['fistResult','聚回圣诞树','Bring back the tree'],
    ['victory','比个 V','V sign'],['victoryResult','预览贺卡','Preview card'],
+   ['turnHand','左右旋转','Rotate'],['turnHint','只伸出食指，向左或向右滑动。','Point with one finger and move left or right.'],
+   ['zoomHand','放大或缩小','Zoom'],['zoomTip','收起另外三指，拇指和食指拉开放大，捏近缩小。','Curl your other three fingers. Spread your thumb and index finger to zoom in. Pinch to zoom out.'],
    ['privacy','开启后会请求摄像头权限。画面只在本机识别，不录制、不上传。切到其他页面会自动关闭。','Camera access is optional. Video stays on this device and is never recorded or uploaded. Switching tabs turns the camera off.'],
    ['useButtons','直接用按钮玩','Use buttons instead']
  ])$(id).textContent=t(zh,eng);
@@ -1017,7 +1086,7 @@ function localUI(){
  for(const [id,zh,eng] of [
    ['fire','点一下放烟花','Launch fireworks'],['add','选择照片挂上树，最多 14 张','Choose up to 14 photos'],
    ['card','把当前画面做成贺卡','Make a card from this scene'],['gift','拆一份随机祝福','Open a random wish'],
-   ['rename','在底座刻上名字','Name the globe'],['how','查看所有按钮的用法','See what each button does'],
+   ['star','每点一次，多一圈金光','Tap for another ring of light'],['rename','在底座刻上名字','Name the globe'],['how','查看所有按钮的用法','See what each button does'],
    ['examples','点一下显示或隐藏照片','Show or hide photos'],['swap','重新排列示例照片','Shuffle the samples']
  ])$(id).title=t(zh,eng);
 }
@@ -1055,7 +1124,7 @@ function language(){
 for(const button of document.querySelectorAll('#lang,.switchLang')){
  button.onclick=()=>{
    toggle();language();
-   if(post.open){clearTimeout(delay);if(globe)capture();compose()}
+   if(post.open){clearTimeout(delay);if(globe&&base)capture(1);compose()}
  };
 }
 language();
@@ -1073,20 +1142,20 @@ for(const modal of [box,post])modal.querySelector('.dismiss').onclick=()=>modal.
 $('useWish').onclick=()=>{cardWish=lastWish;words.value=$('wishText').textContent;box.close();makeCard()};
 $('card').onclick=makeCard;
 const village=new Image();village.src='assets/village.webp';
-let base,delay,downloadUrl,frames=[],theme=0,frameStyle=0,revision=0,shotAt=0;
-for(const id of ['themes','frames']){
+let base,delay,downloadUrl,frames=[],trim=0,frameStyle=0,revision=0,shotAt=0,cardSession=0;
+for(const id of ['trims','frames']){
  const list=Array.from($(id).children);
  list.forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===0));
   b.onclick=()=>{
-   if(id==='themes')theme=i;else frameStyle=i;
+   if(id==='trims')trim=i;else frameStyle=i;
    list.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));compose();
   }
  });
 }
 $('shuffleWish').onclick=()=>{pick();cardWish=lastWish;words.value=$('wishText').textContent;compose()};
 function drawCard(g){
- const accent='#ffde98',ink='#fff1d1',dark=['#281c19','#082845','#231533'][theme];
+ const accent='#ffde98',ink='#fff1d1',dark='#101325';
  const band=g.createLinearGradient(0,0,0,960);
  band.addColorStop(0,dark);band.addColorStop(.135,dark+'00');band.addColorStop(.811,dark+'00');band.addColorStop(.91,dark+'ee');band.addColorStop(1,dark);
  g.fillStyle=band;g.fillRect(0,0,720,960);
@@ -1098,21 +1167,19 @@ function drawCard(g){
    else{g.beginPath();g.arc(0,0,r+2,0,TAU);g.fill();g.beginPath();g.arc(0,0,r,0,TAU);g.clip()}
    g.shadowBlur=0;g.drawImage(img,(img.naturalWidth-d)/2,(img.naturalHeight-d)/2,d,d,-r,-r,r*2,r*2);g.restore();
  }
- g.strokeStyle=accent;g.lineWidth=1;g.strokeRect(14,14,692,932);
- g.strokeRect(18,18,684,924);
+ drawTrim(g,trim);
  g.fillStyle=accent;g.textAlign='center';g.font='italic 34px Georgia,serif';
  const to=$('recipient').value.trim(),from=$('sender').value.trim();
- g.fillText(to?t('致 '+to,'For '+to):globe&&globeName!==globeNames[0][Number(en)]?t('圣诞快乐','Merry Christmas'):'Christ wish tree',360,67,568);
+ g.fillText(to?t('致 '+to,'For '+to):globe&&globeName!==globeNames[0][Number(en)]?t('圣诞快乐','Merry Christmas'):'Christ wish tree',360,67,trim?470:568);
  g.font='22px Georgia,serif';
- for(const x of [45,675])for(const y of [55,922])g.fillText('✦',x,y);
- if(from)g.fillText(t('来自 '+from,'From '+from),360,925,550);
+ if(from)g.fillText(t('来自 '+from,'From '+from),360,925,trim?490:550);
  g.fillStyle=ink;g.font='25px Georgia,serif';
  const msg=words.value.trim()||t('圣诞快乐！','Merry Christmas!');
  let rows=[];
  for(let size=25;size>=13;size--){
    g.font=size+'px Georgia,serif';rows=[];let row='';
    for(const part of msg.replace(/\s+/g,' ').match(/[a-zA-Z0-9’']{1,25}|./gu)||[]){
-    if(g.measureText(row+part).width>615){rows.push(row);row=''}
+    if(g.measureText(row+part).width>(trim?575:615)){rows.push(row);row=''}
     row+=(row||part!==' ')?part:'';
    }
    if(row)rows.push(row);
@@ -1120,17 +1187,13 @@ function drawCard(g){
  }
  rows.forEach((r,i)=>g.fillText(r,360,(from?864:882)+(i-(rows.length-1)/2)*30,623));
 }
-function paintSheet(){
- const sheet=document.createElement('canvas');sheet.width=base.width;sheet.height=base.height;
- const g=sheet.getContext('2d'),scale=base.width/720;
- // Tint only the village and sky. The globe, tree, photos and inscription keep their colors.
- g.scale(scale,scale);g.drawImage(village,0,0,720,960);
- const colors=[['#32201973','#e996392e','#552a182b'],['#10447270','#43bdff42','#11599438'],['#29154f8c','#ac6dff42','#6d48a337']][theme];
- const skyTint=g.createLinearGradient(0,0,0,960);
- skyTint.addColorStop(0,colors[0]);skyTint.addColorStop(.54,colors[1]);skyTint.addColorStop(1,colors[2]);
- g.fillStyle=skyTint;g.fillRect(0,0,720,960);
- g.drawImage(base,0,0,720,960);drawCard(g);
- return sheet;
+const draft=$('draft'),preview=$('preview'),art=$('cardArt');
+function paintSheet(sheet){
+ const g=sheet.getContext('2d'),scale=sheet.width/720;
+ g.setTransform(scale,0,0,scale,0,0);
+ g.drawImage(village,0,0,720,960);
+ g.drawImage(base,0,0,720,960);
+ drawCard(g);
 }
 function pendingCard(){
  clearTimeout(delay);
@@ -1139,55 +1202,70 @@ function pendingCard(){
  link.textContent=t('正在准备高清图…','Preparing HD…');
  return ++revision;
 }
+function cardFailure(){
+ post.close();notice('贺卡生成失败，请稍后再试');
+}
 function compose(){
- if(!base)return;
+ if(!base || !post.open)return;
  const token=pendingCard();
+ // Keep the interactive preview on canvas, with no JPEG round trip.
+ paintSheet(draft);draft.hidden=false;preview.hidden=true;
+ art.removeAttribute('aria-busy');
  function encode(){
    if(token!==revision||!post.open)return;
    try{
      if(base.width===720)capture(3);
-     const sheet=paintSheet();
+     const sheet=document.createElement('canvas');
+     sheet.width=base.width;sheet.height=base.height;
+     paintSheet(sheet);
      sheet.toBlob(blob=>{
        if(token!==revision||!post.open)return;
        const lastUrl=downloadUrl;
        downloadUrl=blob?URL.createObjectURL(blob):sheet.toDataURL('image/jpeg',.95);
-       $('preview').src=downloadUrl;
+       preview.onload=()=>{
+         if(token!==revision||!post.open)return;
+         draft.hidden=true;preview.hidden=false;
+       };
+       preview.src=downloadUrl;
        $('download').href=downloadUrl;
        $('download').removeAttribute('aria-disabled');
        $('download').textContent=t('保存高清贺卡','Save HD card');
        if(lastUrl)URL.revokeObjectURL(lastUrl);
      },'image/jpeg',.95);
-   }catch(e){
-     post.close();notice('贺卡生成失败，请稍后再试');console.warn(e);
-   }
+   }catch{cardFailure()}
  }
- if(base.width===720){
-   // Paint a small first frame before allocating the full resolution export.
-   $('preview').src=paintSheet().toDataURL('image/jpeg',.89);
-   requestAnimationFrame(()=>requestAnimationFrame(encode));
- }else encode();
+ requestAnimationFrame(()=>requestAnimationFrame(encode));
 }
 for(const input of [words,$('recipient'),$('sender')])input.oninput=()=>{
  if(input===words)cardWish=null;
- pendingCard();delay=setTimeout(compose,150);
+ pendingCard();delay=setTimeout(compose,120);
 };
 post.onclose=()=>{
- revision++;clearTimeout(delay);
+ cardSession++;revision++;clearTimeout(delay);
  if(downloadUrl)URL.revokeObjectURL(downloadUrl);
- downloadUrl=null;base=null;frames=[];$('preview').removeAttribute('src');$('download').removeAttribute('href');
+ downloadUrl=null;base=null;frames=[];preview.onload=null;preview.removeAttribute('src');$('download').removeAttribute('href');
+ draft.getContext('2d').clearRect(0,0,draft.width,draft.height);
 };
-async function makeCard(){
- $('card').disabled=true;
- try{
-  const images=[sleigh,village,...photos.filter(p=>!p.el.hidden&&!$('photos').hidden).map(p=>p.img)];
-  const loading=images.filter(img=>!img.complete||!img.naturalWidth);
-  if(loading.length)await Promise.all(loading.map(img=>img.decode()));
-  Array.from($('themes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===theme)));
-  shotAt=performance.now();capture(1);
-  if(cardWish===-1||!words.value.trim()){pick();cardWish=lastWish;words.value=$('wishText').textContent}
-  compose();post.showModal();post.scrollTop=0;
- }catch(e){notice('贺卡生成失败，请稍后再试');console.warn(e)}
- finally{$('card').disabled=false}
+function makeCard(){
+ if(post.open)return;
+ const session=++cardSession;
+ shotAt=performance.now();
+ const visible=photos.filter(p=>!p.el.hidden&&!$('photos').hidden);
+ $('frameLabel').hidden=$('frames').hidden=!visible.length;
+ if(cardWish===-1||!words.value.trim()){pick();cardWish=lastWish;words.value=$('wishText').textContent}
+ editorLabels();pendingCard();draft.hidden=false;preview.hidden=true;
+ art.setAttribute('aria-busy','true');
+ // Show the controls immediately, before any WebGL readback or image decode.
+ post.showModal();post.scrollTop=0;
+ requestAnimationFrame(()=>setTimeout(async()=>{
+   if(session!==cardSession||!post.open)return;
+   try{
+     const loading=[sleigh,village,...visible.map(p=>p.img)].filter(img=>!img.complete||!img.naturalWidth);
+     if(loading.length)await Promise.all(loading.map(img=>img.decode()));
+     if(session!==cardSession||!post.open)return;
+     capture(1);compose();
+   }catch{if(session===cardSession&&post.open)cardFailure()}
+ },0));
 }
 
 function capture(density=3){
@@ -1195,7 +1273,6 @@ function capture(density=3){
   try{
    w=720;h=960;ratio=density;zoom=1;applySize();
    frames=render(now,true).sort((a,b)=>a.v-b.v);
-   $('frameLabel').hidden=$('frames').hidden=!frames.length;editorLabels();
    base=document.createElement('canvas');base.width=w*ratio;base.height=h*ratio;
    const g=base.getContext('2d');g.scale(ratio,ratio);
    for(const layer of [sky.canvas,stage,fx.context.canvas])g.drawImage(layer,0,0,w,h);

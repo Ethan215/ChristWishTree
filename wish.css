@@ -23,15 +23,17 @@
 .quiet #focusMode{opacity:.38}
 .quiet #focusMode:hover,.quiet #focusMode:focus{opacity:1}
 #post[open]{display:grid;grid-template-columns:1.06fr 1fr;gap:24px;align-items:center;width:min(94vw,860px);padding:50px 25px 25px;background:linear-gradient(145deg,#152944,#081124 74%);border-radius:24px}
-#preview{width:100%;max-height:78dvh;object-fit:contain;aspect-ratio:3/4}
+#cardArt{width:min(100%,58.5dvh);aspect-ratio:3/4;position:relative;margin:auto;border-radius:6px;overflow:hidden;background:#081629 url(assets/village.webp) center/cover}
+#cardArt :is(#draft,#preview){display:block;width:100%;height:100%;max-height:none;max-width:none;object-fit:contain}
+#cardArt[aria-busy=true]:after{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:#fff1bc;font-size:48px;text-shadow:0 0 25px #ffa423}
 #editor{min-width:0;text-align:left}
 #sceneName{font:normal 25px Georgia,serif;text-align:center;margin:0 0 18px}
 .row{display:flex;gap:8px;margin-bottom:12px}
 .row>*{flex:1;min-width:0;font-size:14px;height:40px}
 .row button[aria-pressed=true]{border-color:#ffd78c;background:#ffdb9821;color:#ffe2ad}
-#themes button:before{content:'';width:12px;height:12px;background:#ffda87;border-radius:50%;margin-right:7px}
-#themes button:nth-child(2):before{background:#a0e6ff}
-#themes button:last-child:before{background:#c7acff}
+#trims button{gap:7px}
+#trims svg{width:18px;height:18px}
+#star{touch-action:none;outline-offset:2px}
 #editor input,#editor #words{padding:10px;border:1px solid #b7d4ff42;border-radius:11px;background:#020c206e;text-align:left;font:16px/1.4 system-ui;color:#fff4de;resize:none;user-select:text;-webkit-user-select:text}
 #editor #words{margin:4px 0 12px;width:100%;display:block}
 #shuffleWish{background:none;border:none;font-size:14px;height:30px;width:auto;color:#ffdf94}
@@ -39,7 +41,7 @@
 #editor small{color:#aec1d6;text-align:center;font-size:12px}
 @media(max-width:715px){
 #post[open]{display:block;padding:16px 14px 18px}
-#preview{height:32dvh;width:auto;max-width:70%;margin:auto;display:block}
+#cardArt{width:min(24dvh,70%);margin:auto}
 #sceneName{font-size:19px;margin:10px auto}
 .row{margin-bottom:7px;gap:5px}
 .row button{font-size:13px;height:36px}
@@ -92,6 +94,11 @@ body.quiet #side{opacity:.72}
 .poses span{font-size:36px}
 .poses b{font-size:15px;font-weight:500}
 .poses small{font-size:13px;color:#d4e4fa}
+.handMoves{display:grid;gap:10px;text-align:left;border-block:1px solid #ffdd992d;padding:12px 0;margin:0 0 14px}
+.handMoves div{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:2px 7px}
+.handMoves span{grid-row:span 2;font-size:23px;text-align:center}
+.handMoves b{font-size:14px}
+.handMoves small{font-size:13px;color:#d4e4fa;line-height:1.45}
 #privacy{font-size:13px;color:#c1d2e5}
 #problem{color:#ffdfa6}
 #useButtons{width:100%;height:38px;border:0;background:none;margin-top:6px;font-size:14px}
@@ -99,7 +106,7 @@ body.quiet #side{opacity:.72}
 #handFeed{display:block;width:72px;height:60px;object-fit:cover;transform:scaleX(-1);border-radius:10px;background:#111f35}
 #cameraState{display:block;margin-bottom:4px;color:#fff0b9}
 #cameraState:before{content:'';display:inline-block;background:#71dfa1;box-shadow:0 0 6px #56ecab;width:6px;height:6px;border-radius:50%;margin-right:6px}
-#handStatus small{font-size:12px;color:#cee0f4}
+#handStatus small{display:block;font-size:12px;color:#cee0f4}
 #stopHand{height:34px;width:auto;padding:0 12px;font-size:13px}
 #notice{bottom:max(16%,126px);border:1px solid #fddb933b}
 @media(min-width:1041px) and (min-height:526px){
@@ -157,4 +164,5 @@ body.quiet #side{opacity:.72}
 }
 .cardLabel{color:#d0ddf1;font-size:13px;margin:0 0 6px;letter-spacing:.035em}
 #download[aria-disabled=true]{opacity:.78;cursor:progress;font-size:14px}
-@media(max-width:715px){.cardLabel{font-size:12px;margin:3px 0 4px}#themes button{padding:0 3px;font-size:12px}#themes button:before{width:9px;height:9px;margin-right:4px}}
+@media(max-width:715px){.cardLabel{font-size:12px;margin:3px 0 4px}#trims button{padding:0 3px;font-size:13px;gap:4px}#trims svg{width:15px;height:15px}}
+@media(max-height:760px) and (max-width:715px){#cardArt{width:min(20dvh,65%)}#sceneName{font-size:17px;margin:6px auto}.row>*{height:36px}#editor #words{height:56px}}
