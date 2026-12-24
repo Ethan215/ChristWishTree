@@ -1,3 +1,5 @@
+import {wishes} from './wishes.js';
+import {en,t,tr,toggle,translate} from './language.js';
 import {nightSky,decorate,sleigh} from './christmas.js';
 import * as T from './lib/three.module.min.js';
 import {effects} from './effects.js';
@@ -117,9 +119,9 @@ const removedSamples=new Set();
 const photoCount=()=>personal.filter(Boolean).length;
 let photoHidden=false;
 const photos=[
- ['puppy','圣诞小狗',.271,-.15,-.09],['friends','朋友合影',.352,.178,.12],
- ['mountain','山间日落',.47,-.285,-.069],['love','冬日合照',.504,.26,.128],
- ['cocoa','热巧克力',.63,-.153,.11],['gift','圣诞礼物',.697,.182,.142],
+ ['puppy','圣诞小狗',.271,-.15,-.09],['kitten','圣诞小猫',.352,.178,.12],
+ ['reindeer','圣诞小驯鹿',.47,-.285,-.069],['fox','雪地狐狸',.504,.26,.128],
+ ['cocoa','热巧克力',.63,-.153,.11],['bunny','礼物旁的小白兔',.697,.182,.142],
  ['cabin','雪中小屋',.804,-.371,-.115],['snow','雪人',.842,.372,.085]
 ].map(([name,alt,y,x,tilt],i)=>{
  const el=document.createElement('button'),img=new Image();
@@ -130,6 +132,26 @@ const photos=[
  const r=max(abs(x)*.91,y*.44);x*=.87;
  return {x,y,z:sqrt(r*r-x*x),tilt,el,img,src:img.src,alt};
 });
+const samplePool=photos.map(p=>[p.src,p.alt]).concat([
+ ['cardinal','红雀'],['penguins','小企鹅'],['cookie','姜饼人'],['gingerbread','姜饼屋'],['mountain','山间日落'],['gift','圣诞礼物']
+].map(([file,alt])=>['assets/'+file+'.jpg',alt]));
+let nextSamples=samplePool.slice(8);
+function shuffled(list){
+ const copy=list.slice();
+ for(let i=copy.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+$('swap').onclick=()=>{
+ const old=shuffled(photos.map(p=>[p.src,p.alt]));
+ const group=shuffled([...nextSamples,...old.slice(0,2)]);
+ nextSamples=old.slice(2);
+ removedSamples.clear();
+ photos.forEach((p,i)=>{[p.src,p.alt]=group[i];p.shown=false});
+ showPhotos();
+};
 let closingPhoto=false;
 function photoMotion(back,remove=false){
  const from=photos[selected].img.getBoundingClientRect();
@@ -175,12 +197,12 @@ function showPhotos(){
  photos.forEach((p,i)=>{
    const show=visible&&(n?!!personal[i]:!removedSamples.has(i));
    const src=personal[i]||p.src;
-   const enter=show&&(p.el.hidden||!p.shown||p.img.src!==src);
+   const enter=show&&(p.el.hidden||!p.shown||p.img.getAttribute("src")!==src);
    p.el.hidden=!show;p.shown=show;
-   if(!show){if(!personal[i]&&p.img.src!==p.src)p.img.src=p.src;p.img.getAnimations().forEach(a=>a.cancel());return}
-   p.el.title='点击查看或取下照片';
-   if(p.img.src!==src)p.img.src=src;
-   p.img.alt=n?'我的照片 '+(i+1):p.alt;
+   if(!show){if(!personal[i]&&p.img.getAttribute("src")!==p.src)p.img.src=p.src;p.img.getAnimations().forEach(a=>a.cancel());return}
+   p.el.title=t('点击查看或取下照片','View or remove photo');
+   if(p.img.getAttribute("src")!==src)p.img.src=src;
+   p.img.alt=n?t('我的照片 ','My photo ')+(i+1):tr(p.alt);
    if(enter&&!reduced){
      const side=i%2?1:-1;
      p.img.animate([
@@ -191,8 +213,9 @@ function showPhotos(){
      ],{duration:1350,delay:order++*175,easing:'cubic-bezier(.32,.13,.26,1)',fill:'backwards'});
    }
  });
+ $('swap').hidden=!samples||!!n;
  $('photos').hidden=!visible;
- $('examples').querySelector('span').textContent=n?(photoHidden?'显示照片':'照片 '+n+'/8'):samples?'隐藏示例':'示例照片';
+ $('examples').querySelector('span').textContent=n?(photoHidden?t('显示照片','Show photos'):t('照片 ','Photos ')+n+'/8'):samples?t('隐藏示例','Hide'):t('示例照片','Samples');
  $('examples').setAttribute('aria-pressed',String(visible));
 }
 $('examples').onclick=()=>{
@@ -202,7 +225,7 @@ $('examples').onclick=()=>{
  if(samples)notice('点击照片可以放大或取下');
 };
 let timer;
-function notice(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',3500)}
+function notice(msg){clearTimeout(timer);$('notice').textContent=tr(msg);timer=setTimeout(()=>$('notice').textContent='',3500)}
 function save(){
  try{localStorage.setItem('silverPhotos',JSON.stringify(personal))}
  catch{notice('浏览器空间不足，本次更改未保存')}
@@ -229,7 +252,7 @@ $('files').onchange=async e=>{
    }catch{failed++}finally{URL.revokeObjectURL(url)}
  }
  e.target.value='';$('add').disabled=false;if(added){samples=false;photoHidden=false;}
- notice(failed?'有照片无法读取，请试试 JPG 或 PNG':added<files.length?'最多挂 8 张，已挂上前 '+added+' 张':'照片仅保存在本机，点击照片可以取下');
+ notice(failed?'有照片无法读取，请试试 JPG 或 PNG':added<files.length?t('最多挂 8 张，已挂上前 '+added+' 张','Added '+added+' photos. Limit reached.'):'照片仅保存在本机，点击照片可以取下');
  save();
 };
 $('remove').onclick=()=>closePhoto(true);
@@ -288,7 +311,8 @@ $('reset').onclick=()=>{scaleTo(1);targetTilt=angle=velocity=0};
 $('star').onclick=()=>{if(!dragged)pulse=time};
 function label(el,str){el.title=str;el.setAttribute('aria-label',str)}
 function syncMotion(){
- label($('motion'),running?'暂停旋转':'开始旋转');
+ label($('motion'),running?t('暂停旋转','Pause rotation'):t('开始旋转','Start rotation'));
+ $('motion').dataset.caption=running?t('暂停旋转','Pause spin'):t('开始旋转','Rotate');
  $('motion').querySelector('path').setAttribute('d',running?'M8 5v14M16 5v14':'M7 5 18 12 7 19Z');
 }
 syncMotion();
@@ -319,7 +343,8 @@ let loading,wantMusic=true;
 function syncSound(){
  const active=!!track&&audio.state==='running'&&wantMusic;
  $('volume').hidden=!active;
- label(sound,active?'暂停音乐':'播放音乐');
+ label(sound,active?t('暂停音乐','Pause music'):t('播放音乐','Play music'));
+ sound.dataset.caption=active?t('暂停音乐','Pause music'):t('播放音乐','Play music');
  sound.setAttribute('aria-pressed',String(active));
 }
 function startMusic(){
@@ -475,17 +500,35 @@ function render(now,card=false){
 }
 requestAnimationFrame(frame);
 
-const wishes=['愿你每次回家，都有一盏灯为你亮着。','愿你想见的人，刚好也正向你走来。','愿新的一年，有人陪你看雪，也有人听你讲小事。','愿你心里的小小期待，慢慢变成日常。','愿你忙碌的日子里，也有一杯刚刚好的热可可。','愿今夜的星光，照亮你明年想去的地方。','愿我们下次见面，还是有说不完的话。','愿你在每一个平凡的晚上，都能安心入睡。'];
 const box=$('wishBox'),post=$('post'),words=$('words');
-words.value='圣诞快乐，愿你岁岁平安。';
+let bag=[],lastWish=-1,cardWish=-1;
+try{
+ const saved=JSON.parse(localStorage.getItem('wishBag8'));
+ if(saved&&Array.isArray(saved.bag)&&saved.bag.every(i=>Number.isInteger(i)&&wishes[i])){
+   bag=saved.bag;lastWish=saved.lastWish;
+ }
+}catch{}
 function pick(){
- const choices=wishes.filter(w=>w!==$('wishText').textContent);
- $('wishText').textContent=choices[Math.floor(Math.random()*choices.length)];
+ if(!bag.length){
+   bag=shuffled(wishes.map((_,i)=>i));
+   if(bag.at(-1)===lastWish)bag.reverse();
+ }
+ lastWish=bag.pop();
+ try{localStorage.setItem('wishBag8',JSON.stringify({bag,lastWish}))}catch{}
+ const out=$('wishText');
+ out.textContent=wishes[lastWish][Number(en)];
+ if(!reduced)out.animate([{opacity:0,transform:'translateY(9px) scale(.93)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
 }
+function language(){
+ translate();syncMotion();syncSound();showPhotos();$('notice').textContent='';
+ if(cardWish!==null)words.value=cardWish<0?t('圣诞快乐，愿你岁岁平安。','Merry Christmas! Wishing you peace and joy.'):wishes[cardWish][Number(en)];
+}
+$('lang').onclick=()=>{toggle();language()};
+language();
 $('gift').onclick=()=>{pick();box.showModal()};
 $('again').onclick=pick;
 for(const modal of [box,post])modal.querySelector('.dismiss').onclick=()=>modal.close();
-$('useWish').onclick=()=>{words.value=$('wishText').textContent;box.close();makeCard()};
+$('useWish').onclick=()=>{cardWish=lastWish;words.value=$('wishText').textContent;box.close();makeCard()};
 $('card').onclick=makeCard;
 const village=new Image();village.src='assets/village.webp';
 let base,delay,downloadUrl;
@@ -496,7 +539,17 @@ function compose(){
  g.fillStyle='#fff0c6';g.textAlign='center';g.font='26px Georgia,serif';
  const line=words.value.trim()||'Merry Christmas';
  if(g.measureText(line).width>620)g.font='20px Georgia,serif';
- g.fillText(line,360,898,645);
+ if(g.measureText(line).width<=635)g.fillText(line,360,898,645);
+ else{
+   const chars=Array.from(line);
+   let mid=Math.floor(chars.length/2);
+   if(line.includes(' ')){
+     const spaces=chars.map((a,i)=>a===' '?i:0).filter(Boolean);
+     if(spaces.length)mid=spaces.sort((a,b)=>abs(a-mid)-abs(b-mid))[0];
+   }
+   g.fillText(chars.slice(0,mid).join('').trim(),360,880,645);
+   g.fillText(chars.slice(mid).join('').trim(),360,910,645);
+ }
  const data=sheet.toDataURL('image/jpeg',.95);
  $('preview').src=data;
  const bytes=atob(data.split(',')[1]),buffer=new Uint8Array(bytes.length);
@@ -505,7 +558,7 @@ function compose(){
  downloadUrl=URL.createObjectURL(new Blob([buffer],{type:'image/jpeg'}));
  $('download').href=downloadUrl;
 }
-words.oninput=()=>{
+words.oninput=()=>{cardWish=null;
  clearTimeout(delay);$('download').removeAttribute('href');
  delay=setTimeout(compose,180);
 };

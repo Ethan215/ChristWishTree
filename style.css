@@ -115,3 +115,34 @@ dialog[aria-label="照片预览"]{transform:none;border-radius:12px;padding:9px;
 }
 @keyframes veil{from{opacity:0}to{opacity:1}}
 @keyframes unveil{from{opacity:1}to{opacity:0}}
+header .controls{gap:12px;align-items:flex-start}
+#motion,#sound{position:relative;width:78px;height:56px;flex-direction:column;gap:3px;border-radius:16px}
+#motion:after,#sound:after{content:attr(data-caption);font:12px system-ui;white-space:nowrap}
+#lang{height:40px;width:48px;font-size:14px;margin-top:6px}
+#volume{top:60px;width:78px}
+.album{display:flex;gap:7px}
+#swap{width:auto;padding:0 14px;font-size:14px}
+#hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+html[lang=en] .tools button{font-size:14px;gap:6px}
+html[lang=en] .tools{gap:9px}
+html[lang=en] #download{width:150px}
+#post small{line-height:1.45}
+@media(max-width:1040px) and (min-height:526px){
+ .tools{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 51px)}
+}
+@media(max-width:760px){
+ header .controls{gap:4px}
+ #motion,#sound{width:58px;height:46px;border-radius:13px}
+ #motion:after,#sound:after{font-size:10px}
+ #motion svg,#sound svg{width:16px;height:16px}
+ #lang{width:34px;height:34px;font-size:12px}
+ #volume{top:48px;width:65px}
+ h1{font-size:min(5.5vw,26px)}
+ html[lang=en] .tools{gap:4px}
+ html[lang=en] .tools button{padding:0 1.6vw;font-size:12px;gap:3px}
+ #swap,#examples{font-size:12px;padding:0 9px;gap:4px}
+ .album{gap:4px}
+}
+@media(max-width:380px){#examples svg,html[lang=en] .tools svg{display:none}h1{font-size:5vw}header .controls{gap:2px}}
+@media(max-height:525px){header .controls{gap:6px}#volume{top:55px}#motion,#sound{height:49px}}
+@media(max-width:1150px){#hint{display:none}}
