@@ -1,0 +1,9 @@
+#galaxy{background:linear-gradient(135deg,#342953cc,#122745cc);border-color:#ffd890ab;color:#fff0c8}
+#galaxy[aria-pressed=true]{background:#ffe2a4;color:#272039}
+.print img{border-radius:var(--round);box-shadow:0 0 calc(19px * var(--shine)) #ffd790b3,0 2px 7px #000c}
+.print:before{opacity:calc(1 - var(--shine))}
+@media(max-width:540px) and (min-height:526px){
+ .tools,html[lang=en] .tools{width:calc(100% - 20px);justify-content:center;gap:4px}
+ .tools button,html[lang=en] .tools button{flex:1;max-width:87px;padding:0 2px;flex-direction:column;gap:2px;font-size:12px;height:49px;border-radius:16px}
+ .tools svg,html[lang=en] .tools svg{display:block;width:17px;height:17px}
+}
