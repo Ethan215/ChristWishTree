@@ -51,7 +51,7 @@ const mounts=[
  const z=sqrt(radius**2-x*x);
  return {kind,x,y:y-z*.047,z,phase:i*2.39,s:kind==='ball'?.055:kind==='cane'?.079:.073};
 });
-const sleigh=new Image();sleigh.src='assets/sleigh.webp';
+export const sleigh=new Image();sleigh.src='assets/sleigh.webp';
 function moonTexture(){
  const el=tile(360),g=el.getContext('2d');g.translate(180,180);
  const gradient=g.createRadialGradient(0,0,0,0,0,180);
@@ -65,11 +65,11 @@ function moonTexture(){
  return el;
 }
 const moon=moonTexture();
-export function nightSky(g,w,h,time){
+export function nightSky(g,w,h,time,card=false){
  const phone=w<760,mx=w*(phone?.844:.865),my=max(phone?132:110,h*.167);
  const r=min(w*.084,h*.053,59);
  g.save();g.drawImage(moon,mx-r*2.5,my-r*2.5,r*5,r*5);
- const phase=reduced?0:((time+7.5)%45)-11;
+ const phase=card?-.9:reduced?0:((time+7.5)%22.5)-11;
  if(phase<7&&phase>-7&&sleigh.naturalWidth){
    const d=max(r*3.4,min(w*.19,100));
    const speed=(w*.46+d)/12;
