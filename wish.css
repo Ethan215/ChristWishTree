@@ -73,6 +73,30 @@ body.quiet #side{opacity:.72}
 #engraving{position:fixed;padding:0;border:0;border-radius:15px;background:none;backdrop-filter:none;color:transparent}
 #engraving:hover,#engraving:focus-visible{box-shadow:0 0 0 1px #fff4c577,0 0 10px #ffd35d3b}
 #hint{font-size:13px;letter-spacing:.035em}
+.viewControls{gap:8px;flex:none}
+#restore{gap:6px;padding:0 14px;width:auto;font-size:14px;white-space:nowrap;background:#13223991}
+#restore svg{width:17px;height:17px}
+#restore:hover,#restore:focus-visible{background:#4e4129d9;border-color:#ffd78c}
+@media(max-width:760px){
+ .viewControls{gap:6px}
+ #restore{height:40px;font-size:12px;padding:0 10px;gap:4px}
+ #restore svg{width:15px;height:15px}
+ .zoom button{width:37px;font-size:13px}
+ #reset{width:42px}
+}
+@media(max-width:410px){
+ footer{left:10px;right:10px}
+ #examples svg{display:none}
+ #swap,#examples{padding:0 7px}
+}
+@media(max-width:355px){
+ footer{left:6px;right:6px}
+ #restore{padding:0 7px}
+ .viewControls{gap:4px}
+ .zoom button{width:33px}
+ #reset{width:38px;font-size:12px}
+ #swap,#examples{padding:0 5px}
+}
 .panel{max-height:90dvh;overflow:auto;border:1px solid #cfa87085;border-radius:24px;width:min(425px,92vw);background:radial-gradient(ellipse at top,#1e3851,#081429 78%);box-shadow:0 16px 80px #000a;color:#fff0c8;text-align:center;padding:34px 25px 21px;transform:none}
 .panel .dismiss{position:absolute;right:8px;top:8px}
 .panel h2{margin:4px 0 13px;font:normal 24px/1.3 Georgia,serif}

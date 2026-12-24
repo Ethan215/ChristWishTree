@@ -76,7 +76,8 @@ const inks=palette.map(col=>'rgb('+col.map(n=>Math.round(n*255)).join(',')+')');
 const count=particles.length;
 const coords=new Float32Array(count*3), looks=new Float32Array(count*2);
 let renderer,ctx,camera,scene,material,mesh;
-let w,h,unit,cx,topY,ratio,angle=.02,tilt=0,targetTilt=0,zoom=1,desired=1,velocity=0,time=0,pulse=-20,hover=false;
+const initialAngle=.02;
+let w,h,unit,cx,topY,ratio,angle=initialAngle,tilt=0,targetTilt=0,zoom=1,desired=1,velocity=0,time=0,pulse=-20,hover=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let running=false;
 
@@ -361,7 +362,27 @@ window.addEventListener('blur',fx.endTrace);
 
 main.addEventListener('wheel',e=>{e.preventDefault();scaleTo(desired*Math.exp(-.001*e.deltaY))},{passive:false});
 $('minus').onclick=()=>scaleTo(desired-.1);$('plus').onclick=()=>scaleTo(desired+.1);
-$('reset').onclick=()=>{scaleTo(1);targetTilt=angle=velocity=0};
+function resetView(){
+ scaleTo(1);
+ angle=initialAngle;
+ targetTilt=velocity=0;
+}
+// The percentage recenters the current scene. Restore also returns to the tree.
+$('reset').onclick=resetView;
+function restoreTree(){
+ fingers.clear();distance=0;dragged=hover=false;
+ running=oldSpin=globe=expanded=false;
+ spread=orbit=tilt=0;
+ zoom=1;resetView();
+ rings.length=0;lastSpark=pulse=-20;
+ clearTimeout(timer);$('notice').textContent='';
+ syncMotion();syncGalaxy();globeLabel();
+ if(!reduced)$('restore').querySelector('svg').animate(
+   [{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],
+   {duration:460,easing:'ease-out'}
+ );
+}
+if($('restore'))$('restore').onclick=restoreTree;
 function label(el,str){el.title=str;el.setAttribute('aria-label',str)}
 function syncMotion(){
  label($('motion'),running?t('暂停旋转','Pause rotation'):t('开始旋转','Start rotation'));
@@ -998,6 +1019,7 @@ $('readHelp').onclick=()=>$('instructions').close();
 const guideRows=[
  ['散开 / 聚合','Scatter / Reform','点这个按钮，切换圣诞树和星空。','Tap to switch between the tree and the stars.'],
  ['树顶星星','Tree star','每点一次，多一圈金光绕树而下。','Tap the star again for another ring of light.'],
+ ['复原','Reset','回到普通圣诞树的初始角度和 100% 大小，保留照片和文字。','Return to the original tree at 100% zoom. Your photos and messages stay in place.'],
  ['挂照片','Photos','最多 14 张。点照片可放大或取下。','Add up to 14 photos. Tap one to view or remove it.'],
  ['示例照片','Samples','先用示例试一试，再换成自己的照片。','Try the samples before adding your own photos.'],
  ['水晶球','Globe','点按钮装进球里，点底座改名字。','Put the tree in glass. Tap its base to rename it.'],
@@ -1076,6 +1098,10 @@ function localUI(){
  $('nameInput').setAttribute('aria-label',t('水晶球刻字','Globe inscription'));
  $('rename').querySelector('span').textContent=t('修改刻字','Edit name');
  $('how').querySelector('span').textContent=t('玩法','Help');
+ if($('restore')){
+   $('restore').querySelector('span').textContent=t('复原','Reset');
+   $('restore').title=t('复原到初始圣诞树和 100% 大小，保留照片和文字','Reset the tree and zoom to 100%. Keep photos and messages.');
+ }
  for(const b of document.querySelectorAll('.panel .dismiss'))label(b,t('关闭','Close'));
  $('guide').replaceChildren();
  for(const [cn,eng,desc,info] of guideRows){
