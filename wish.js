@@ -1,4 +1,4 @@
-import {prologue,lakeReflection} from './opening.js?997dabd01c11';
+import {prologue,lakeReflection} from './opening.js?9b4f59e28f30';
 import {createHandControl} from './handControl.js';
 import {drawTrim} from './cardTrim.js';
 import {wishes} from './wishes.js';
@@ -735,9 +735,12 @@ function crystal(c,x,y,r){
  }
  c.restore();
 }
-function render(now,card=false){
- fx.paint(now,time,card);sky.clearRect(0,0,w,h);nightSky(sky,w,h,time,card);
- const path=card?[]:fx.stroke();
+function render(now,card=false,growth=null,sceneTime=time){
+ const preview=growth!==null;
+ if(!preview){
+ fx.paint(now,sceneTime,card);sky.clearRect(0,0,w,h);nightSky(sky,w,h,sceneTime,card);
+ }
+ const path=card||preview?[]:fx.stroke();
  const phone=w<=760&&h>525,land=h<=525;
  const top=card?87:phone?max(75,w*.148):h*.032,bottom=card?h-114:land?h-10:h-(phone?107:76);
  const inside=globe;
@@ -745,18 +748,18 @@ function render(now,card=false){
  const gy=(top+bottom)/2-.06*R;
  const natural=min((bottom-top)/1.115,w*(phone?1.55:.91));
  // One slow cycle of expansion, anchored near the lake to keep the tree grounded.
- const inhale=reduced?0:sin(time*TAU/6.4);
+ const inhale=reduced?0:sin(sceneTime*TAU/6.4);
  const lift=inhale;
  unit=natural*zoom*(1+.016*lift);cx=w/2;topY=(bottom+top)/2-.432*unit-.005*lift*natural;
  if(inside){unit=1.315*R*(1+.009*lift);topY=gy-.723*R}
  const scale=clamp(unit/650,inside?.45:.72,1.7), horizontal=inside?.89:min(1.16,w*.827/natural)*(1+.015*lift);
  const co=cos(angle),si=sin(angle),ct=cos(tilt),st=sin(tilt);
- const pulseAge=time-pulse,breath=1+.006*lift;
- const ripple=reduced?10:((time+9)%12)/2.75-.12;
- const crown=reduced?.5:.5+.5*cos(time*TAU/6.8);
+ const pulseAge=sceneTime-pulse,breath=1+.006*lift;
+ const ripple=reduced?10:((sceneTime+9)%12)/2.75-.12;
+ const crown=reduced?.5:.5+.5*cos(sceneTime*TAU/6.8);
  const anchor=topY+unit*starY;
  const phase=card?Number(expanded):spread,mix=smooth(phase);
- if(!card){
+ if(!preview&&!card){
    const target=$('star'),diameter=clamp(unit*.132,48,114);
    target.hidden=expanded||phase>=.32;
    if(!target.hidden){
@@ -774,13 +777,13 @@ function render(now,card=false){
    mist.addColorStop(0,'#0c675442');mist.addColorStop(.65,'#16474022');mist.addColorStop(1,'#19295700');
    c.globalAlpha=mix;c.fillStyle=mist;c.fillRect(-1.2,-1.2,2.4,2.4);c.restore();
  }
- const arriving=!card&&reveal<10.6;
+ const arriving=!preview&&!card&&reveal<10.6;
  const ignition=smooth((reveal-7.32)/.64);
- if(phase<.32&&ignition>0){
+ if(!preview&&phase<.32&&ignition>0){
    fx.context.save();fx.context.globalAlpha=ignition;
    fx.gleam(cx,anchor,unit*(.080+crown*.018),(.53+crown*.25+.18*crown**7)*(1-smooth(phase/.32)));
    fx.context.globalAlpha=smooth((reveal-9.6)/.98);
-   spiral(fx.context,1-smooth(phase/.32),time+.85,horizontal);
+   spiral(fx.context,1-smooth(phase/.32),sceneTime+.85,horizontal);
    starRings(fx.context,anchor,horizontal,1-smooth(phase/.32));
    fx.context.restore();
  }
@@ -806,9 +809,9 @@ function render(now,card=false){
        if(abs(x-a.x)>abs(dx)+23||abs(y-a.y)>abs(dy)+23)continue;
        const k=clamp(((x-a.x0)*dx+(y-a.y0)*dy)/(dx*dx+dy*dy||1),0,1);
        const d=(x-a.x0-k*dx)**2+(y-a.y0-k*dy)**2;
-       if(d<484){lit[i]=time+sqrt(d)*.005;break}
+       if(d<484){lit[i]=sceneTime+sqrt(d)*.005;break}
      }
-     const age=time-lit[i];
+     const age=sceneTime-lit[i];
      if(age>=0&&age<.65){
        const glow=(1-age/.65)**2;
        light+=glow*1.55;depth+=glow*.52;
@@ -821,8 +824,8 @@ function render(now,card=false){
    if(shimmer>0){light+=.39*shimmer;depth+=.12*shimmer}
    if(wave<.145){const energy=1-wave/.145;light+=energy*.55;depth+=energy*.21}
    if(!reduced){
-    const motion=sin(time*.8+p.phase);
-    x+=motion*(star?.3:1.15);y+=cos(time*.67+p.phase)*(star?.3:1.35);
+    const motion=sin(sceneTime*.8+p.phase);
+    x+=motion*(star?.3:1.15);y+=cos(sceneTime*.67+p.phase)*(star?.3:1.35);
 
    }
   }
@@ -838,6 +841,13 @@ function render(now,card=false){
     light+=blend*((.47+1.56*a.spark)*perspective-light)+blend*(1-blend)*a.spark*3;
     depth+=blend*((.81+.77*a.spark)*perspective-depth);
   }
+  if(preview){
+    const k=star?smooth((growth-.91)/.2):smooth((growth-(1-p.y)*.71-p.delay*.34)/.27);
+    const curl=(1-k)*unit;
+    x+=curl*.19*sin(p.phase+4*k);
+    y+=(topY+unit-y)*(1-k);
+    light*=p.type===2?0:k;
+  }
   if(arriving&&p.type!==2){
     const k=star?ignition:smooth((reveal-7.87-p.y*1.03-p.delay)/1.12);
     const arc=(1-k)*3.1+p.phase;
@@ -846,9 +856,9 @@ function render(now,card=false){
     light*=k;
   }
   if(inside&&p.type!==2&&Math.hypot(x-cx,y-gy)>R*.98)light=0;
-  const phase=sin(p.phase+time*p.speed*1.49);
+  const phase=sin(p.phase+sceneTime*p.speed*1.49);
   const flash=reduced?.82:star?.87+.25*phase:.78+.52*phase;
-  if(!arriving&&!reduced&&p.type===0&&i%66===0&&(blend<.6||a.spark>.066)&&phase>.76){
+  if(!preview&&!arriving&&!reduced&&p.type===0&&i%66===0&&(blend<.6||a.spark>.066)&&phase>.76){
     const shine=(phase-.76)/.24;
     fx.gleam(x,y,scale*(4+shine*(5+3*p.s)),shine*shine*.82);
   }
@@ -868,9 +878,10 @@ function render(now,card=false){
   mesh.geometry.attributes.position.needsUpdate=true;mesh.geometry.attributes.light.needsUpdate=true;
   renderer.render(scene,camera);
  }
+ if(preview)return {stage,cx,topY,unit,w,h};
  if(!card&&!inside&&mix<1){
    const shore=min(h*.925,topY+unit*.989);
-   lakeReflection(sky,stage,w,h,shore,reduced?0:time,1-mix);
+   lakeReflection(sky,stage,w,h,shore,reduced?0:sceneTime,1-mix);
  }
  const activePhotos=[];
  for(const [i,p] of photos.entries()){
@@ -1338,7 +1349,7 @@ function capture(density=3){
 }
 
 for(const id of ['unwrap','pass'])$(id).addEventListener('click',startMusic);
-opening=prologue({particles,village,paintSnow:fx.paintSnow,t,reduced,change:()=>{toggle();language()},done:()=>{
+opening=prologue({particles,village,renderTree:(now,growth,age)=>render(now,false,growth,age),paintSnow:fx.paintSnow,t,reduced,change:()=>{toggle();language()},done:()=>{
   opening=null;reveal=12;last=performance.now();firstTip();
   if(!reduced){pulse=time;lastSpark=time;rings.push(time)}
 }});

@@ -1,5 +1,5 @@
 // The lake and its reflection use the same village and branch positions as the main scene.
-export function prologue({particles, village, paintSnow, t, change, reduced, done}){
+export function prologue({particles, village, renderTree, paintSnow, t, change, reduced, done}){
  const by=id=>document.getElementById(id);
  const panel=by('opening'),canvas=panel.querySelector('canvas'),g=canvas.getContext('2d');
  const {sin,cos,PI,min,max}=Math;
@@ -13,7 +13,7 @@ export function prologue({particles, village, paintSnow, t, change, reduced, don
  };
  function close(){
    if(finished)return;
-   finished=true;panel.close();canvas.width=canvas.height=1;done();
+   finished=true;tree.width=tree.height=1;panel.close();canvas.width=canvas.height=1;done();
  }
  by('locale').onclick=()=>{change();labels()};
  by('pass').onclick=close;
@@ -41,23 +41,27 @@ export function prologue({particles, village, paintSnow, t, change, reduced, don
    }
    g.fill();
  }
- function pine(x,base,L,progress,mirror=false){
-   g.save();g.translate(x,base);if(mirror)g.scale(1,-.56);
-   g.globalCompositeOperation='lighter';
-   const opacity=g.globalAlpha;
-   for(const p of dust){
-     const y=1-p.y,k=ease((progress-y*.71-p.delay*.34)/.27);
-     if(k<=0)continue;
-     const a=clock*.19+(1-k)*4;
-     const dx=(p.x*cos(a)+p.z*sin(a))*(1.04+.25*(1-k));
-     const shimmer=.68+.3*sin(clock*p.speed+p.phase);
-     const size=max(.65,L*.0024*p.s);
-     g.globalAlpha=opacity*k*shimmer*(p.gold?1:.77);
-     g.fillStyle=p.gold?'#ffd77d':'#b8dfff';
-     g.fillRect(L*dx+(mirror?sin(y*180+clock*4)*L*.025:0),-L*y*k,size,size);
+ // A transparent frame from the main particle renderer feeds both views and their reflections.
+ const tree=document.createElement('canvas'),buffer=tree.getContext('2d');
+ let frame=null;
+ function pine(x,base,L,mirror=false){
+   if(!frame)return;
+   g.save();g.translate(x,base);
+   g.imageSmoothingQuality='high';
+   const scale=L/frame.unit,left=-frame.cx*scale,top=-(frame.topY+frame.unit)*scale;
+   const width=frame.w*scale,height=frame.h*scale;
+   if(!mirror){
+     g.drawImage(tree,left,top,width,height);
+   }else{
+     g.scale(1,-.56);
+     const bands=64;
+     for(let i=0;i<bands;i++){
+       const offset=sin(i*2.8+clock*4)*L*.014;
+       g.drawImage(tree,0,i*tree.height/bands,tree.width,tree.height/bands,
+         left+offset,top+i*height/bands,width,height/bands+.35);
+     }
    }
-   g.globalAlpha=opacity*ease((progress-.91)*5);
-   spark(0,-L*1.066,L*.052);g.restore();
+   g.restore();
  }
  function sphere(x,y,r){
    g.save();g.translate(x,y);
@@ -71,8 +75,8 @@ export function prologue({particles, village, paintSnow, t, change, reduced, don
    g.fillStyle='#061635';g.fillRect(-r,-r,2*r,2*r);
    if(village.naturalWidth)g.drawImage(village,-r,-r,2*r,1.56*r);
    g.fillStyle='#0c2342';g.fillRect(-r,r*.43,r*2,r);
-   pine(0,r*.43,r*1.02,2);
-   g.save();g.globalAlpha*=.46;pine(0,r*.43,r*1.02,2,true);g.restore();
+   pine(0,r*.43,r*1.02);
+   g.save();g.globalAlpha*=.46;pine(0,r*.43,r*1.02,true);g.restore();
    const glass=g.createRadialGradient(0,0,r*.55,0,0,r);
    ['#abcfff00','#81b9ff12','#b3deff42','#fff9deac','#8fbbff30','#ffe5a6'].forEach((c,i)=>glass.addColorStop([0,.6,.87,.94,.98,1][i],c));
    g.fillStyle=glass;g.fillRect(-r,-r,2*r,2*r);
@@ -157,8 +161,8 @@ export function prologue({particles, village, paintSnow, t, change, reduced, don
        g.restore();
      }
      const height=L*(1+zoom*2);
-     pine(x,base+zoom*L,height,(age-1.72)/2);
-     g.globalAlpha*=.32;pine(x,base+zoom*L,height,(age-1.72)/2,true);
+     pine(x,base+zoom*L,height);
+     g.globalAlpha*=.32;pine(x,base+zoom*L,height,true);
    }
    g.restore();
    if(zoom>0){
@@ -187,6 +191,15 @@ export function prologue({particles, village, paintSnow, t, change, reduced, don
  return {step(dt,w,h,now){
    if(!reduced)clock+=dt;
    if(playing)age+=dt;
+   if(age>1.72&&age<6.94){
+     frame=renderTree(now,(age-1.72)/2,age);
+     const source=frame.stage;
+     if(tree.width!==source.width||tree.height!==source.height){
+       tree.width=source.width;tree.height=source.height;
+     }
+     buffer.globalCompositeOperation='copy';
+     buffer.drawImage(source,0,0);
+   }
    if(age>=10.6){close();return}
    if(age<8&&(!reduced||canvas.dataset.ready!==String(village.naturalWidth)||canvas.width!==Math.round(w*min(2,devicePixelRatio||1))||canvas.height!==Math.round(h*min(2,devicePixelRatio||1)))){draw(w,h);paintSnow(g,now);canvas.dataset.ready=String(village.naturalWidth)}
    if(age>=8&&canvas.width>1)canvas.width=1;
