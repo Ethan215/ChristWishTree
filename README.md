@@ -1,6 +1,6 @@
 # Christmas Tree · 圣诞树
 
-[Decorate your tree](https://ethan215.github.io/ChristWishTree/)
+[Decorate your tree](https://ethan215.github.io/ChristmasTree/)
 
 <img src="docs/preview.webp" alt="Christmas Tree with photos and Santa crossing the moon" width="480">
 
