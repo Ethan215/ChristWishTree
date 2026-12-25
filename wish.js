@@ -1,3 +1,4 @@
+import {prologue,lakeReflection} from './opening.js?0f5267ccf3c6';
 import {createHandControl} from './handControl.js';
 import {drawTrim} from './cardTrim.js';
 import {wishes} from './wishes.js';
@@ -447,17 +448,21 @@ sound.onclick=()=>{
 };
 for(const type of ['pointerdown','touchend','keydown','click']){
  window.addEventListener(type,e=>{
-   if(!sound.contains(e.target)&&wantMusic&&audio?.state!=='running')startMusic();
+   if(!document.getElementById('opening').open&&!sound.contains(e.target)&&wantMusic&&audio?.state!=='running')startMusic();
  },{capture:true,passive:true});
 }
-startMusic();
-let last=performance.now();
+let opening, reveal=12, last=performance.now();
 function frame(now){
  requestAnimationFrame(frame);
  if(dialog.open||$("wishBox").open||$("post").open||document.hidden){last=now;return}
  let dt=min(.5,(now-last)*.001);
  if(dt<.014)return;
- last=now;time+=dt;listen(dt);
+ last=now;
+ if(opening){
+   reveal=opening.step(dt,w,h)??12;
+   if(reveal<6.94)return;
+ }
+ time+=dt;listen(dt);
  if(!fingers.size&&!hover){
    angle+=((running?.10472:0)+velocity)*dt;
    velocity*=Math.exp(-3.85*dt);
@@ -769,10 +774,15 @@ function render(now,card=false){
    mist.addColorStop(0,'#0c675442');mist.addColorStop(.65,'#16474022');mist.addColorStop(1,'#19295700');
    c.globalAlpha=mix;c.fillStyle=mist;c.fillRect(-1.2,-1.2,2.4,2.4);c.restore();
  }
- if(phase<.32){
+ const arriving=!card&&reveal<10.6;
+ const ignition=smooth((reveal-7.32)/.64);
+ if(phase<.32&&ignition>0){
+   fx.context.save();fx.context.globalAlpha=ignition;
    fx.gleam(cx,anchor,unit*(.080+crown*.018),(.53+crown*.25+.18*crown**7)*(1-smooth(phase/.32)));
+   fx.context.globalAlpha=smooth((reveal-9.6)/.98);
    spiral(fx.context,1-smooth(phase/.32),time+.85,horizontal);
    starRings(fx.context,anchor,horizontal,1-smooth(phase/.32));
+   fx.context.restore();
  }
  if(ctx){ctx.clearRect(0,0,w,h);ctx.fillStyle='#deedff';ctx.globalCompositeOperation='lighter'}
  for(let i=0;i<count;i++){
@@ -828,10 +838,17 @@ function render(now,card=false){
     light+=blend*((.47+1.56*a.spark)*perspective-light)+blend*(1-blend)*a.spark*3;
     depth+=blend*((.81+.77*a.spark)*perspective-depth);
   }
+  if(arriving&&p.type!==2){
+    const k=star?ignition:smooth((reveal-7.87-p.y*1.03-p.delay)/1.12);
+    const arc=(1-k)*3.1+p.phase;
+    x+=(1-k)*cos(arc)*unit*(star?.07:.5);
+    y+=(1-k)*sin(arc)*unit*(star?.07:.39);
+    light*=k;
+  }
   if(inside&&p.type!==2&&Math.hypot(x-cx,y-gy)>R*.98)light=0;
   const phase=sin(p.phase+time*p.speed*1.49);
   const flash=reduced?.82:star?.87+.25*phase:.78+.52*phase;
-  if(!reduced&&p.type===0&&i%66===0&&(blend<.6||a.spark>.066)&&phase>.76){
+  if(!arriving&&!reduced&&p.type===0&&i%66===0&&(blend<.6||a.spark>.066)&&phase>.76){
     const shine=(phase-.76)/.24;
     fx.gleam(x,y,scale*(4+shine*(5+3*p.s)),shine*shine*.82);
   }
@@ -850,6 +867,10 @@ function render(now,card=false){
  if(renderer){
   mesh.geometry.attributes.position.needsUpdate=true;mesh.geometry.attributes.light.needsUpdate=true;
   renderer.render(scene,camera);
+ }
+ if(!card&&!inside&&mix<1){
+   const shore=min(h*.925,topY+unit*.989);
+   lakeReflection(sky,stage,w,h,shore,reduced?0:time,1-mix);
  }
  const activePhotos=[];
  for(const [i,p] of photos.entries()){
@@ -926,6 +947,7 @@ function render(now,card=false){
  }
  {fx.context.save();
  if(inside){const c=fx.context;c.beginPath();c.arc(cx,gy,R*.98,0,TAU);c.clip()}
+ if(arriving)fx.context.globalAlpha=smooth((reveal-9.86)/.72);
  decorate(fx.context,{time,co,si,ct,st,unit,cx,topY,horizontal,breath,photos:activePhotos,mix,spin,rx,ry,center});
  fx.context.restore()}
  if(inside)crystal(fx.context,cx,gy,R);
@@ -1163,13 +1185,14 @@ for(const button of document.querySelectorAll('#lang,.switchLang')){
  };
 }
 language();
-if(w<=1040){
+function firstTip(){if(w<=1040){
  try{
   if(!sessionStorage.getItem('wishGuide')){
     notice(t('点下方按钮试玩，点「玩法」看说明','Tap the buttons below. Tap Help for tips.'));
     sessionStorage.setItem('wishGuide','1');
   }
  }catch{}
+}
 }
 $('gift').onclick=()=>{pick();box.showModal()};
 $('again').onclick=pick;
@@ -1313,3 +1336,9 @@ function capture(density=3){
    for(const layer of [sky.canvas,stage,fx.context.canvas])g.drawImage(layer,0,0,w,h);
   }finally{zoom=old;resize();render(now)}
 }
+
+for(const id of ['unwrap','pass'])$(id).addEventListener('click',startMusic);
+opening=prologue({particles,village,t,reduced,change:()=>{toggle();language()},done:()=>{
+  opening=null;reveal=12;last=performance.now();firstTip();
+  if(!reduced){pulse=time;lastSpark=time;rings.push(time)}
+}});
