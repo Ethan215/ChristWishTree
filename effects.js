@@ -105,6 +105,26 @@ export function effects(canvas){
  function point(x,y,r,color,a){
    c.fillStyle='rgba('+color+','+a+')';c.beginPath();c.arc(x,y,r,0,tau);c.fill();
  }
+ // Both canvases sample the same flakes at the same frame timestamp during the dissolve.
+ function paintSnow(c,now){
+   const t=now/1000;
+   c.save();c.globalCompositeOperation='lighter';
+   const count=min(snow.length,max(145,Math.round(width*height/2700)));
+   for(let i=0;i<count;i++){
+     const s=snow[i],dt=reduced?0:t;
+     const y=(s.y*(height+40)+dt*s.v)%(height+40)-20;
+     const x=(s.x*(width+100)+(2+1.38*sin(dt*.32)+.37*sin(dt*.81))*s.v+sin(dt*.9+s.phase)*(11+s.depth*9)+50)%(width+100)-50;
+     const a=(.38+.113*s.depth)*(.86+.14*sin(dt*.8+s.phase));
+     c.globalAlpha=a;
+     if(s.flake){
+       const r=s.size*2.35;
+       c.save();c.translate(x,y);c.rotate(s.phase+dt*.56);c.drawImage(flake,-r,-r,r*2,r*2);c.restore();
+     }else{
+       const r=s.size*1.65;c.drawImage(soft,x-r,y-r,r*2,r*2);
+     }
+   }
+   c.restore();
+ }
  let lastShow=-1;
  function paint(now,time,card=false){
    let t=now/1000;
@@ -131,20 +151,7 @@ export function effects(canvas){
        gleam(x,y,10,sin(PI*u));
      }
    }
-   const count=min(snow.length,max(145,Math.round(width*height/2700)));
-   for(let i=0;i<count;i++){
-     const s=snow[i],dt=reduced?0:t;
-     const y=(s.y*(height+40)+dt*s.v)%(height+40)-20;
-     const x=(s.x*(width+100)+(2+1.38*sin(dt*.32)+.37*sin(dt*.81))*s.v+sin(dt*.9+s.phase)*(11+s.depth*9)+50)%(width+100)-50;
-     const a=(.38+.113*s.depth)*(.86+.14*sin(dt*.8+s.phase));
-     c.globalAlpha=a;
-     if(s.flake){
-       const r=s.size*2.35;
-       c.save();c.translate(x,y);c.rotate(s.phase+dt*.56);c.drawImage(flake,-r,-r,r*2,r*2);c.restore();
-     }else{
-       const r=s.size*1.65;c.drawImage(soft,x-r,y-r,r*2,r*2);
-     }
-   }
+   paintSnow(c,now);
    c.restore();
    if(card)return;
    c.lineCap='round';
@@ -162,7 +169,7 @@ export function effects(canvas){
      point(x,y,p.r,p.color,.95*f);point(x,y,p.r*2.7,p.color,.14*f);return true;
    });
  }
- return {resize,stroke:()=>paths.filter(p=>performance.now()*.001-p.t<.12).slice(-12),context:c,trace,endTrace,drawTrace,paint,gleam,fire,celebrate(){
+ return {resize,paintSnow,stroke:()=>paths.filter(p=>performance.now()*.001-p.t<.12).slice(-12),context:c,trace,endTrace,drawTrace,paint,gleam,fire,celebrate(){
   const narrow=width<700;
   [[.19,.32],[.81,.30],[.36,.25],[.69,.39],[.5,.24]].forEach(([x,y],i)=>fire(width*(narrow?.5+(x-.5)*.8:x),height*y,i,.34*i));
  }};

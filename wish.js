@@ -1,11 +1,11 @@
-import {prologue,lakeReflection} from './opening.js?0f5267ccf3c6';
+import {prologue,lakeReflection} from './opening.js?997dabd01c11';
 import {createHandControl} from './handControl.js';
 import {drawTrim} from './cardTrim.js';
 import {wishes} from './wishes.js';
 import {en,t,tr,toggle,translate} from './language.js';
 import {nightSky,decorate,sleigh} from './festiveDecor.js';
 import * as T from './lib/three.module.min.js';
-import {effects} from './effects.js';
+import {effects} from './effects.js?984d23717b8d';
 const $=id=>document.getElementById(id), stage=$('stage'), main=document.querySelector('main'),dialog=document.querySelector('dialog');
 const sky=$('skyLayer').getContext('2d');
 const fx=effects($('trail'));
@@ -459,7 +459,7 @@ function frame(now){
  if(dt<.014)return;
  last=now;
  if(opening){
-   reveal=opening.step(dt,w,h)??12;
+   reveal=opening.step(dt,w,h,now)??12;
    if(reveal<6.94)return;
  }
  time+=dt;listen(dt);
@@ -1338,7 +1338,7 @@ function capture(density=3){
 }
 
 for(const id of ['unwrap','pass'])$(id).addEventListener('click',startMusic);
-opening=prologue({particles,village,t,reduced,change:()=>{toggle();language()},done:()=>{
+opening=prologue({particles,village,paintSnow:fx.paintSnow,t,reduced,change:()=>{toggle();language()},done:()=>{
   opening=null;reveal=12;last=performance.now();firstTip();
   if(!reduced){pulse=time;lastSpark=time;rings.push(time)}
 }});

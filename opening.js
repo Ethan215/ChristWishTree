@@ -1,5 +1,5 @@
 // The lake and its reflection use the same village and branch positions as the main scene.
-export function prologue({particles, village, t, change, reduced, done}){
+export function prologue({particles, village, paintSnow, t, change, reduced, done}){
  const by=id=>document.getElementById(id);
  const panel=by('opening'),canvas=panel.querySelector('canvas'),g=canvas.getContext('2d');
  const {sin,cos,PI,min,max}=Math;
@@ -80,7 +80,7 @@ export function prologue({particles, village, t, change, reduced, done}){
    g.restore();
  }
  function draw(w,h){
-   const d=min(1.5,devicePixelRatio||1);
+   const d=min(2,devicePixelRatio||1);
    if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
      canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
    }
@@ -112,10 +112,6 @@ export function prologue({particles, village, t, change, reduced, done}){
      g.fillRect(w*(p.phase/6.284)+4*sin(clock+v*171),base+v*h*.32,1+v*9,.65);
    }
    g.save();g.globalAlpha*=1-zoom;
-   for(let i=0;i<175;i++){
-     const p=dust[i];g.fillStyle='#e6f4ff97';
-     g.fillRect(w*p.phase/6.284+7*sin(clock+p.phase),(h*p.delay*2.4+clock*11*p.s)%h,p.s,p.s);
-   }
    const fall=ease((age-.24)/.98);
    const sy=h*(h<451?.23:.335);
    if(age<1.52){
@@ -188,11 +184,11 @@ export function prologue({particles, village, t, change, reduced, done}){
    g.restore();
  }
  function absCos(x){return Math.abs(cos(x))}
- return {step(dt,w,h){
+ return {step(dt,w,h,now){
    if(!reduced)clock+=dt;
    if(playing)age+=dt;
    if(age>=10.6){close();return}
-   if(age<8&&(!reduced||canvas.dataset.ready!==String(village.naturalWidth)||canvas.width!==Math.round(w*min(1.5,devicePixelRatio||1))||canvas.height!==Math.round(h*min(1.5,devicePixelRatio||1)))){draw(w,h);canvas.dataset.ready=String(village.naturalWidth)}
+   if(age<8&&(!reduced||canvas.dataset.ready!==String(village.naturalWidth)||canvas.width!==Math.round(w*min(2,devicePixelRatio||1))||canvas.height!==Math.round(h*min(2,devicePixelRatio||1)))){draw(w,h);paintSnow(g,now);canvas.dataset.ready=String(village.naturalWidth)}
    if(age>=8&&canvas.width>1)canvas.width=1;
    return age;
  }};
