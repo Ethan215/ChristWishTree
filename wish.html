@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020813">
-<title>Christ wish tree</title>
+<title>圣诞树</title>
+<meta property="og:title" content="圣诞树">
 <meta name="description" content="转动星光组成的圣诞树，让金粉绕树而下。">
 <link rel="canonical" href="https://ethan215.github.io/ChristWishTree/">
 <meta property="og:url" content="https://ethan215.github.io/ChristWishTree/">
@@ -16,10 +17,10 @@
     history.replaceState(history.state, '', location.pathname + location.hash);
   }
 </script>
-<script type="module" src="wish.js?546f92c358db"></script>
+<script type="module" src="wish.js?f7dec1aaada4"></script>
 <link rel="stylesheet" href="wish.css?e00b92d9a580"></head>
 <body>
-<main aria-label="Christ wish tree">
+<main aria-label="圣诞树">
 <div id="sky"></div><canvas id="skyLayer" aria-hidden="true"></canvas>
 <canvas id="stage" tabindex="0" aria-label="左右拖动或使用方向键旋转圣诞树，滚轮缩放"></canvas>
 <div id="photos"></div>
@@ -28,7 +29,7 @@
 <button id="star" aria-label="点亮星星" hidden></button>
 </main>
 <header>
-<h1>Christ wish tree</h1>
+<h1>圣诞树</h1>
 <div class="controls">
 <button id="lang">EN</button><button id="motion" aria-label="暂停旋转" title="暂停旋转"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.7"/></svg></button>
 <button id="sound" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="17" cy="16" rx="3" ry="2.6"/></svg></button>
@@ -60,7 +61,7 @@
 </footer>
 <dialog aria-label="照片预览"><img id="big" alt=""><button id="remove">取下照片</button><button id="close" aria-label="关闭照片">×</button></dialog>
 <dialog id="wishBox" aria-label="圣诞祝福"><button class="switchLang">EN</button>
-<button class="dismiss" aria-label="关闭祝福">×</button><small>✦　Christ wish tree　✦</small>
+<button class="dismiss" aria-label="关闭祝福">×</button><small>✦　圣诞树　✦</small>
 <p aria-live="polite" id="wishText"></p><div><button id="again">再拆一次</button><button id="useWish">做成贺卡</button></div></dialog>
 <dialog id="post" aria-label="圣诞贺卡"><button class="switchLang">EN</button><button class="dismiss" aria-label="关闭贺卡">×</button>
 <div id="cardArt"><canvas id="draft" width="720" height="960" aria-hidden="true"></canvas><img id="preview" alt="高清贺卡预览" hidden></div><section id="editor">
@@ -74,7 +75,7 @@
 <div id="frameLabel" class="cardLabel" data-cn="照片样式" data-en="Photo style">照片样式</div><div class="row" id="frames" role="group" aria-labelledby="frameLabel"><button data-cn="金边球" data-en="Ornaments">金边球</button><button data-cn="拍立得" data-en="Instant prints">拍立得</button></div>
 <div class="row"><input id="recipient" maxlength="24"><input id="sender" maxlength="24"></div>
 <button id="shuffleWish" data-cn="✧ 换一句祝福" data-en="✧ New wish">✧ 换一句祝福</button>
-<textarea rows="3" id="words" aria-label="贺卡祝福语" maxlength="90" placeholder="写一句祝福"></textarea><a download="Christ wish tree.jpg" id="download">保存高清贺卡</a><small style="display:block;margin-top:10px">也可以长按或右键保存上方图片</small></section></dialog>
+<textarea rows="3" id="words" aria-label="贺卡祝福语" maxlength="90" placeholder="写一句祝福"></textarea><a download="圣诞树.jpg" id="download">保存高清贺卡</a><small style="display:block;margin-top:10px">也可以长按或右键保存上方图片</small></section></dialog>
 <button id="engraving" class="engraving" hidden></button>
 <aside id="handStatus" hidden>
  <video id="handFeed" muted playsinline autoplay></video>

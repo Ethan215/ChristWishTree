@@ -1,8 +1,8 @@
-# Christ wish tree
+# Christmas Tree · 圣诞树
 
 [Decorate your tree](https://ethan215.github.io/ChristWishTree/)
 
-<img src="docs/preview.webp" alt="Christ wish tree with photos and Santa crossing the moon" width="480">
+<img src="docs/preview.webp" alt="Christmas Tree with photos and Santa crossing the moon" width="480">
 
 Choose English or Chinese, try the sample photos, or add up to 14 of your own. Tap the star for a ring of light. Tap again to send another ring down the tree.
 

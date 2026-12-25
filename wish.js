@@ -1136,7 +1136,16 @@ function editorLabels(){
   $(id).placeholder=txt;$(id).setAttribute('aria-label',txt)
  }
 }
+function treeName(){
+ return t('圣诞树','Christmas Tree');
+}
 function language(){
+ const name=treeName();
+ document.title=name;
+ document.querySelector('h1').textContent=name;
+ main.setAttribute('aria-label',name);
+ box.querySelector('small').textContent='✦　'+name+'　✦';
+ $('download').download=name+'.jpg';
  localUI();
  editorLabels();
  translate();syncGalaxy();syncMotion();syncSound();showPhotos();$('notice').textContent='';
@@ -1196,7 +1205,7 @@ function drawCard(g){
  drawTrim(g,trim);
  g.fillStyle=accent;g.textAlign='center';g.font='italic 34px Georgia,serif';
  const to=$('recipient').value.trim(),from=$('sender').value.trim();
- g.fillText(to?t('致 '+to,'For '+to):globe&&globeName!==globeNames[0][Number(en)]?t('圣诞快乐','Merry Christmas'):'Christ wish tree',360,67,trim?470:568);
+ g.fillText(to?t('致 '+to,'For '+to):globe&&globeName!==globeNames[0][Number(en)]?t('圣诞快乐','Merry Christmas'):treeName(),360,67,trim?470:568);
  g.font='22px Georgia,serif';
  if(from)g.fillText(t('来自 '+from,'From '+from),360,925,trim?490:550);
  g.fillStyle=ink;g.font='25px Georgia,serif';
