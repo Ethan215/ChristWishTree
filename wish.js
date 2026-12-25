@@ -1,4 +1,4 @@
-import {prologue,lakeReflection} from './opening.js?9b4f59e28f30';
+import {prologue,lakeReflection} from './opening.js?9bd9e89b29d6';
 import {createHandControl} from './handControl.js';
 import {drawTrim} from './cardTrim.js';
 import {wishes} from './wishes.js';
@@ -491,8 +491,8 @@ $('globe').onclick=()=>{
  if(globe&&w<=1040)notice(t('点底座改名字','Tap the base to rename'));
  else $('notice').textContent='';
 };
-function spiral(c,fade,age,horizontal){
- const clock=reduced?0:time;
+function spiral(c,fade,age,horizontal,sceneTime=time){
+ const clock=reduced?0:sceneTime;
  const boost=.51+.49*cos(clock*TAU/8.6);
  const strength=fade*(1.03+.09*boost),size=clamp(unit/630,.57,1.65);
  c.save();c.globalCompositeOperation='lighter';
@@ -878,7 +878,21 @@ function render(now,card=false,growth=null,sceneTime=time){
   mesh.geometry.attributes.position.needsUpdate=true;mesh.geometry.attributes.light.needsUpdate=true;
   renderer.render(scene,camera);
  }
- if(preview)return {stage,cx,topY,unit,w,h};
+ if(preview){
+   const c=fx.context;
+   c.clearRect(0,0,w,h);
+   const shine=smooth((growth-.91)/.2);
+   if(shine>0){
+     c.save();
+     c.globalCompositeOperation='lighter';
+     fx.gleam(cx,anchor,unit*(.080+crown*.018),shine*.92);
+     spiral(c,shine,sceneTime+.85,horizontal,sceneTime);
+     c.globalAlpha=shine;
+     decorate(c,{time:sceneTime,co,si,ct,st,unit,cx,topY,horizontal,breath,photos:[],mix,spin,rx,ry,center});
+     c.restore();
+   }
+   return {stage,lights:c.canvas,cx,topY,unit,w,h};
+ }
  if(!card&&!inside&&mix<1){
    const shore=min(h*.925,topY+unit*.989);
    lakeReflection(sky,stage,w,h,shore,reduced?0:sceneTime,1-mix);

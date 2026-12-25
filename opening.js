@@ -124,7 +124,7 @@ export function prologue({particles, village, renderTree, paintSnow, t, change, 
        const p=dust[i],q=p.phase,r=(1-fall)*min(w,h)*(.009+p.delay*.21);
        const a=q+clock*.27;
        const flake=.32+.68*Math.pow(absCos(3*q),12);
-       g.fillStyle=i%4?'#e2eeffc0':'#fff4bf';
+       g.fillStyle=i%4?'#43ee90cf':'#ffd66c';
        g.fillRect(x+cos(a)*r*flake,sy+fall*(water-sy)+sin(a)*r*flake,1.2,1.2);
      }
      spark(x,sy+fall*(water-sy),min(w,h)*(.023+.021*fall));g.restore();
@@ -137,7 +137,7 @@ export function prologue({particles, village, renderTree, paintSnow, t, change, 
      const p=dust[i%dust.length],u=i/3000,a=u*30+clock*.4;
      const r=w*(.06+u*.46+p.dy*.014)*(1-.94*ease(age/1.17)+1.2*ease(impact/1.54));
      g.globalAlpha=opacity*(.48+.39*sin(p.phase+clock*2))*(1-u*.75);
-     g.fillStyle=i%3?'#ffe1a0':'#c6eaff';g.fillRect(r*cos(a),r*sin(a),1.45,5);
+     g.fillStyle=i%3?'#ffcd59':'#32f990';g.fillRect(r*cos(a),r*sin(a),1.45,5);
    }
    for(let j=0;j<4;j++){
      const k=ease((impact-j*.13)/1.48);
@@ -155,8 +155,8 @@ export function prologue({particles, village, renderTree, paintSnow, t, change, 
          const a=strand.a+k*8;
          const r=L*strand.r*sin(PI*min(k,1))*.54;
          const xx=x+r*cos(a),yy=water-(water-base+L)*min(1,k)+r*sin(a)*.24;
-         g.fillStyle=j%3?'#ffe1a9':'#d8f5ff';
-         g.fillRect(xx+sin(j*77)*j*.045,yy,1.9-j*.035,1.9-j*.035);
+         g.fillStyle=(j+Math.floor(strand.a))%3?'#2af589':'#ffcc4d';
+         g.fillRect(xx+sin(j*77)*j*.045,yy,2.35-j*.044,2.35-j*.044);
        }
        g.restore();
      }
@@ -192,13 +192,22 @@ export function prologue({particles, village, renderTree, paintSnow, t, change, 
    if(!reduced)clock+=dt;
    if(playing)age+=dt;
    if(age>1.72&&age<6.94){
-     frame=renderTree(now,(age-1.72)/2,age);
+     frame=renderTree(now,(age-1.72)/1.55,age);
      const source=frame.stage;
      if(tree.width!==source.width||tree.height!==source.height){
        tree.width=source.width;tree.height=source.height;
      }
      buffer.globalCompositeOperation='copy';
      buffer.drawImage(source,0,0);
+     // Compensate for light lost when the full tree is reduced to a small ornament.
+     buffer.save();
+     buffer.globalCompositeOperation='lighter';
+     buffer.globalAlpha=.44;
+     buffer.drawImage(source,0,0);
+     buffer.globalCompositeOperation='source-over';
+     buffer.globalAlpha=1;
+     buffer.drawImage(frame.lights,0,0);
+     buffer.restore();
    }
    if(age>=10.6){close();return}
    if(age<8&&(!reduced||canvas.dataset.ready!==String(village.naturalWidth)||canvas.width!==Math.round(w*min(2,devicePixelRatio||1))||canvas.height!==Math.round(h*min(2,devicePixelRatio||1)))){draw(w,h);paintSnow(g,now);canvas.dataset.ready=String(village.naturalWidth)}
